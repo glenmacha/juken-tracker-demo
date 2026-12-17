@@ -1,0 +1,1747 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#161c2b" media="(prefers-color-scheme: dark)" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="受験トラッカー(デモ)" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+<title>【デモ】中学受験 手続きトラッカー</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --panel:#ffffff; --panel2:#fbfcfd; --ink:#1f2430; --muted:#6b7280;
+    --line:#e3e6eb; --accent:#4c6ef5; --today:#ef4444;
+    --weekend:#f1f3f7; --sat:#eef4fb; --sun:#fdf1f1;
+    --ok:#16a34a; --warn:#f59e0b; --danger:#ef4444;
+    --shadow:0 6px 24px rgba(20,30,60,.12);
+    --leftw:288px; --dayw:34px; --axisday:40px; --axismon:24px;
+    /* category colors */
+    --c-apply:#4c6ef5; --c-doc:#0ea5a4; --c-fee:#f59e0b; --c-exam:#8b5cf6; --c-result:#ec4899; --c-enroll:#3b82f6;
+  }
+  :root[data-theme="dark"]{
+    --bg:#0f1420; --panel:#161c2b; --panel2:#1b2234; --ink:#e7ebf3; --muted:#9aa4b8;
+    --line:#2a3346; --accent:#6d8bff; --today:#ff6b6b;
+    --weekend:#141a28; --sat:#121a2a; --sun:#241720;
+    --shadow:0 8px 30px rgba(0,0,0,.45);
+    --c-apply:#6d8bff; --c-doc:#2dd4bf; --c-fee:#fbbf24; --c-exam:#a78bfa; --c-result:#f472b6; --c-enroll:#60a5fa;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#0f1420; --panel:#161c2b; --panel2:#1b2234; --ink:#e7ebf3; --muted:#9aa4b8;
+      --line:#2a3346; --accent:#6d8bff; --today:#ff6b6b;
+      --weekend:#141a28; --sat:#121a2a; --sun:#241720;
+      --shadow:0 8px 30px rgba(0,0,0,.45);
+      --c-apply:#6d8bff; --c-doc:#2dd4bf; --c-fee:#fbbf24; --c-exam:#a78bfa; --c-result:#f472b6; --c-enroll:#60a5fa;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Segoe UI","Yu Gothic UI",Meiryo,sans-serif;
+    font-size:14px; line-height:1.5; display:flex; flex-direction:column; height:100vh; height:100dvh; overflow:hidden;
+    padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right);
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font-family:inherit; cursor:pointer}
+  .btn{
+    border:1px solid var(--line); background:var(--panel); color:var(--ink);
+    padding:7px 12px; border-radius:9px; font-size:13px; display:inline-flex; align-items:center; gap:6px;
+    transition:.12s;
+  }
+  .btn:hover{border-color:var(--accent); color:var(--accent)}
+  .btn.primary{background:var(--accent); color:#fff; border-color:var(--accent)}
+  .btn.primary:hover{filter:brightness(1.07); color:#fff}
+  .btn.sm{padding:4px 9px; font-size:12px; border-radius:7px}
+  .btn.ghost{background:transparent; border-color:transparent}
+  .btn.ghost:hover{background:var(--panel2); border-color:var(--line)}
+
+  /* ---------- Header ---------- */
+  header{background:var(--panel); border-bottom:1px solid var(--line); padding:calc(10px + env(safe-area-inset-top)) 16px 10px; flex:0 0 auto}
+  .toprow{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .brand{font-weight:800; font-size:16px; letter-spacing:.02em; display:flex; align-items:center; gap:8px}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+  .spacer{flex:1}
+  .toolbar{display:flex; gap:7px; flex-wrap:wrap; align-items:center}
+  .toolbar .sep{width:1px; height:22px; background:var(--line); margin:0 2px}
+  .namewrap{display:flex; align-items:center; gap:5px; font-size:12px; color:var(--muted)}
+  .namewrap input{border:1px solid var(--line); background:var(--panel2); color:var(--ink); border-radius:7px; padding:5px 8px; width:96px; font-size:12px}
+  .filestat{font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; max-width:420px}
+  .filestat b{color:var(--ink); font-weight:600}
+  .pill{padding:2px 8px; border-radius:999px; font-size:11px; border:1px solid var(--line); background:var(--panel2)}
+  .pill.live{color:var(--ok); border-color:color-mix(in srgb,var(--ok),transparent 60%)}
+
+  /* ---------- Dashboard ---------- */
+  .dash{display:flex; gap:12px; margin-top:10px; flex-wrap:wrap}
+  .card{background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:10px 14px; min-width:120px}
+  .card .k{font-size:11px; color:var(--muted)}
+  .card .v{font-size:22px; font-weight:800; margin-top:2px}
+  .card .v small{font-size:13px; font-weight:600; color:var(--muted)}
+  .progwrap{min-width:230px; flex:1}
+  .progbar{height:9px; border-radius:999px; background:var(--line); overflow:hidden; margin-top:8px}
+  .progbar>span{display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--c-enroll)); border-radius:999px; transition:width .35s}
+  .alerts{display:flex; gap:12px; flex:2; min-width:260px; flex-wrap:wrap}
+  .alertcol{flex:1; min-width:180px; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:8px 12px}
+  .alertcol h4{margin:2px 0 6px; font-size:12px; display:flex; align-items:center; gap:6px}
+  .alertcol.overdue h4{color:var(--danger)}
+  .alertcol.soon h4{color:var(--warn)}
+  .alertlist{list-style:none; margin:0; padding:0; max-height:84px; overflow:auto}
+  .alertlist li{font-size:12px; padding:3px 0; border-bottom:1px dashed var(--line); display:flex; justify-content:space-between; gap:8px; cursor:pointer}
+  .alertlist li:last-child{border-bottom:0}
+  .alertlist li:hover{color:var(--accent)}
+  .alertlist .d{color:var(--muted); white-space:nowrap}
+  .alertlist .empty{color:var(--muted); cursor:default}
+
+  /* ---------- Timeline ---------- */
+  .scroller{flex:1 1 auto; overflow:auto; position:relative; background:var(--bg)}
+  .content{position:relative; min-width:max-content}
+  .axis{position:sticky; top:0; z-index:30; display:flex; background:var(--panel); border-bottom:1px solid var(--line)}
+  .corner{position:sticky; left:0; z-index:5; width:var(--leftw); flex:0 0 var(--leftw); background:var(--panel); border-right:1px solid var(--line); display:flex; align-items:center; padding:0 12px; font-size:12px; color:var(--muted); font-weight:600}
+  .axcol{flex:0 0 auto}
+  .months{display:flex; height:var(--axismon)}
+  .mon{display:flex; align-items:center; justify-content:flex-start; padding-left:8px; font-size:12px; font-weight:700; border-right:1px solid var(--line); border-bottom:1px solid var(--line); position:sticky; top:0}
+  .days{display:flex; height:var(--axisday)}
+  .day{width:var(--dayw); flex:0 0 var(--dayw); text-align:center; border-right:1px solid var(--line); display:flex; flex-direction:column; justify-content:center; font-size:11px; color:var(--muted)}
+  .day .dn{font-weight:700; color:var(--ink); font-size:12px}
+  .day.sat{background:var(--sat)} .day.sun{background:var(--sun)}
+  .day.sat .wd{color:#2563eb} .day.sun .wd{color:#dc2626}
+  .day.today{background:color-mix(in srgb,var(--today),transparent 82%)}
+  .day.today .dn{color:var(--today)}
+
+  .rows{position:relative}
+  .gridbg{position:absolute; top:0; bottom:0; left:var(--leftw); z-index:0; pointer-events:none}
+  .gridbg .wkend{position:absolute; top:0; bottom:0}
+  .gridbg .wkend.sat{background:var(--sat)} .gridbg .wkend.sun{background:var(--sun)}
+  .gridbg .vline{position:absolute; top:0; bottom:0; width:1px; background:var(--line); opacity:.5}
+  .gridbg .todayline{position:absolute; top:0; bottom:0; width:2px; background:var(--today); opacity:.75}
+
+  .row{display:flex; align-items:stretch; border-bottom:1px solid var(--line); position:relative}
+  .row.schoolhdr{background:var(--panel)}
+  .leftcell{position:sticky; left:0; z-index:10; width:var(--leftw); flex:0 0 var(--leftw); background:var(--panel); border-right:1px solid var(--line); padding:8px 10px; display:flex; align-items:center; gap:8px}
+  .row.sub .leftcell{background:var(--panel2); padding:4px 10px 4px 26px}
+  .schoolname{display:flex; align-items:center; gap:8px; cursor:pointer; flex:1; min-width:0}
+  .schoolname .swatch{width:12px;height:12px;border-radius:3px;flex:0 0 auto}
+  .schoolname .nm{font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1 1 auto; min-width:4.2em}
+  .schoolname .caret{color:var(--muted); font-size:11px; transition:.15s; flex:0 0 auto}
+  .expanded .schoolname .caret{transform:rotate(90deg)}
+  .schoolmeta{display:flex; align-items:center; gap:6px; margin-left:auto; flex:0 0 auto}
+  /* 学校ヘッダは2段：1段目に学校名（全幅）、2段目にメタ */
+  .row.schoolhdr .leftcell{flex-direction:column; align-items:stretch; justify-content:center; gap:2px; padding:5px 10px}
+  .row.schoolhdr .schoolname{flex:none; width:100%; overflow:hidden}
+  .row.schoolhdr .schoolmeta{margin-left:20px; justify-content:flex-start; gap:5px; flex-wrap:nowrap}
+  .row.schoolhdr .fmtbadge{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:70px}
+  .ring{font-size:11px; color:var(--muted); white-space:nowrap}
+  .fmtbadge{font-size:10px; padding:1px 6px; border-radius:999px; border:1px solid var(--line); color:var(--muted)}
+  .examchip{flex:0 0 auto; font-size:11px; font-weight:700; white-space:nowrap; margin-left:4px; padding:1px 8px; border-radius:999px;
+    color:var(--accent); background:color-mix(in srgb,var(--accent),transparent 86%); border:1px solid color-mix(in srgb,var(--accent),transparent 55%)}
+  .ampm{flex:0 0 auto; font-size:10px; font-weight:800; white-space:nowrap; margin-left:4px; padding:1px 6px; border-radius:999px; color:#fff; letter-spacing:.03em}
+  .ampm.am{background:#2563eb}
+  .ampm.pm{background:#f59e0b}
+  /* 判断（共通イベント）行 */
+  .decisionrow{background:color-mix(in srgb,var(--danger) 8%, var(--panel)); border-bottom:2px solid color-mix(in srgb,var(--danger) 35%, var(--line))}
+  .decisionrow .lane{height:34px}
+  .decisionrow .leftcell{align-items:center}
+  .declabel{font-weight:700}
+  .decicon{color:var(--danger); margin-right:2px}
+  .decel .decpin{position:absolute; top:5px; cursor:pointer; display:flex; align-items:center; transform:translateX(-8px); padding:2px 2px}
+  .decel .decpin .declbl{display:inline-block; margin-left:3px; color:var(--ink); font-size:11px; font-weight:600; white-space:nowrap}
+  .decel .decbar{position:absolute; top:6px; height:22px; border-radius:7px; background:var(--danger); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; overflow:visible; box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .decel .decbar .declbl{display:inline-block; position:absolute; left:100%; margin-left:4px; color:var(--ink); font-size:11px; font-weight:600; white-space:nowrap}
+  .decico{font-size:15px; line-height:1; animation:decpulse 1.6s ease-in-out infinite; transform-origin:center}
+  @keyframes decpulse{0%,100%{transform:scale(1); opacity:1} 50%{transform:scale(1.28); opacity:.72}}
+  .itemlabel{font-size:12px; color:var(--ink); display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .itemlabel .catdot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .itemlabel.done{color:var(--muted); text-decoration:line-through}
+
+  .lane{position:relative; flex:1 1 auto}
+  .row.schoolhdr .lane{height:46px}
+  .row.sub .lane{height:30px}
+
+  /* bars & pins */
+  .bar{position:absolute; border-radius:7px; color:#fff; font-size:11px; display:flex; align-items:center; padding:0 7px; overflow:hidden; white-space:nowrap; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.18); border:1px solid rgba(255,255,255,.25)}
+  .row.schoolhdr .bar{height:14px; top:7px; font-size:0}
+  .row.sub .bar{height:18px; top:6px}
+  .pin{position:absolute; cursor:pointer; transform:translateX(-50%)}
+  .pin .dia{width:13px;height:13px;transform:rotate(45deg);border-radius:3px;border:2px solid var(--panel); box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .row.schoolhdr .pin{top:26px}
+  .row.sub .pin{top:7px}
+  .row.sub .pin .lbl{position:absolute; left:14px; top:-1px; transform:none; white-space:nowrap; font-size:11px; color:var(--ink)}
+  .row.sub .bar .barlbl{overflow:hidden; text-overflow:ellipsis}
+  .sub .after{position:absolute; font-size:11px; color:var(--ink); top:7px; white-space:nowrap}
+  .el.done{opacity:.45}
+  .el.done .bar, .el.done .dia{filter:grayscale(.3)}
+  .el.overdue .dia{box-shadow:0 0 0 3px color-mix(in srgb,var(--danger),transparent 55%)}
+  .el.overdue .bar{outline:2px solid var(--danger); outline-offset:1px}
+  .el.soon .dia{box-shadow:0 0 0 3px color-mix(in srgb,var(--warn),transparent 55%)}
+  .el.soon .bar{outline:2px solid var(--warn); outline-offset:1px}
+  .timebadge{font-size:10px; background:rgba(0,0,0,.28); border-radius:4px; padding:0 4px; margin-left:4px}
+  .checkmini{margin-right:3px}
+
+  .emptyhint{padding:40px; text-align:center; color:var(--muted)}
+  .emptyhint .big{font-size:16px; color:var(--ink); margin-bottom:6px; font-weight:700}
+
+  .legend{display:flex; gap:12px; flex-wrap:wrap; align-items:center; padding:6px 16px calc(6px + env(safe-area-inset-bottom)); font-size:11px; color:var(--muted); background:var(--panel); border-top:1px solid var(--line); flex:0 0 auto}
+  .legend .it{display:flex; align-items:center; gap:5px}
+  .legend .sw{width:12px;height:8px;border-radius:3px}
+  .legend .dia2{width:10px;height:10px;transform:rotate(45deg);border-radius:2px}
+
+  /* ---------- Modal ---------- */
+  .overlay{position:fixed; inset:0; background:rgba(12,18,32,.5); display:none; align-items:flex-start; justify-content:center; z-index:100; padding:24px; overflow:auto}
+  .overlay.open{display:flex}
+  .modal{background:var(--panel); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); width:720px; max-width:100%; padding:18px 20px 20px}
+  .modal h3{margin:0 0 12px; font-size:16px; display:flex; align-items:center; gap:8px}
+  .modal .close{margin-left:auto}
+  .field{margin-bottom:12px}
+  .field>label{display:block; font-size:12px; color:var(--muted); margin-bottom:4px; font-weight:600}
+  .input,select,textarea{width:100%; border:1px solid var(--line); background:var(--panel2); color:var(--ink); border-radius:9px; padding:8px 10px; font-size:13px; font-family:inherit}
+  textarea{resize:vertical; min-height:40px}
+  .row2{display:flex; gap:10px; flex-wrap:wrap} .row2>*{flex:1; min-width:120px}
+  .swatches{display:flex; gap:7px; flex-wrap:wrap}
+  .swatches .sw{width:24px;height:24px;border-radius:7px;cursor:pointer;border:2px solid transparent}
+  .swatches .sw.sel{border-color:var(--ink); box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
+  .radios,.checks{display:flex; gap:14px; flex-wrap:wrap}
+  .radios label,.checks label{display:flex; align-items:center; gap:6px; font-size:13px; color:var(--ink); cursor:pointer}
+
+  .itemsedit{border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-top:4px}
+  .itemedit{display:grid; grid-template-columns:150px 1fr; gap:10px; padding:10px 12px; border-bottom:1px solid var(--line); align-items:start}
+  .itemedit:last-child{border-bottom:0}
+  .itemedit:nth-child(even){background:var(--panel2)}
+  .ielabel{font-size:13px; font-weight:600; display:flex; align-items:center; gap:7px; padding-top:6px}
+  .ielabel .catdot{width:10px;height:10px;border-radius:50%}
+  .iebody{display:flex; flex-direction:column; gap:7px}
+  .ierow{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .ierow .lab{font-size:11px; color:var(--muted); min-width:34px}
+  .ierow input[type=date]{width:150px} .ierow input[type=time]{width:96px}
+  .modeToggle{display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden}
+  .modeToggle button{border:0; background:var(--panel2); color:var(--muted); padding:4px 10px; font-size:12px}
+  .modeToggle button.on{background:var(--accent); color:#fff}
+  .donechk{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted)}
+  .noteinput{font-size:12px; padding:5px 8px}
+  .timesel{display:inline-flex; align-items:center; gap:3px}
+  .timesel select{width:auto; padding:4px 5px; font-size:12px; border-radius:6px}
+  .timesel .tcolon{color:var(--muted)}
+  .reorder{display:inline-flex; flex-direction:row; gap:2px; margin:0 1px}
+  .reorder .btn{padding:1px 5px; font-size:10px; line-height:1.2; border-radius:4px; color:var(--muted)}
+  .reorder .btn:hover{color:var(--accent); background:var(--panel2)}
+  /* 展開サブ行：タスク名を広く、右端に並べ替え */
+  .row.sub .itemlabel{flex:1 1 auto; min-width:0}
+  .subreorder{display:inline-flex; gap:2px; margin-left:auto; flex:0 0 auto}
+  .subreorder .btn{padding:0 5px; font-size:9px; line-height:1.3; color:var(--muted)}
+  .subreorder .btn:hover{color:var(--accent); background:var(--panel)}
+  .addtaskrow .leftcell{padding:5px 10px}
+  /* インアクティブ（カウント除外）表示 */
+  .row.inactive{background:color-mix(in srgb,var(--muted) 13%, var(--panel))}
+  .row.schoolhdr.inactive{background:color-mix(in srgb,var(--muted) 13%, var(--panel))}
+  .row.inactive .leftcell{background:color-mix(in srgb,var(--muted) 20%, var(--panel))}
+  .row.inactive .nm,.row.inactive .itemlabel,.row.inactive .ring{color:var(--muted)}
+  .row.inactive .bar,.row.inactive .dia,.row.inactive .swatch,.row.inactive .catdot{filter:grayscale(1); opacity:.5}
+  .row.inactive .examchip{color:var(--muted); background:transparent; border-color:var(--line)}
+  .inactbadge{flex:0 0 auto; font-size:10px; font-weight:700; color:#fff; background:var(--muted); padding:1px 6px; border-radius:999px; margin-left:4px}
+  .guidelink{text-decoration:none; font-size:13px; padding:2px 5px; border-radius:6px; line-height:1; flex:0 0 auto; filter:grayscale(.1)}
+  .guidelink:hover{background:var(--panel2)}
+  .actbtn{font-size:11px; padding:3px 8px}
+  .actbtn.on{color:var(--accent); border:1px solid color-mix(in srgb,var(--accent),transparent 55%); background:color-mix(in srgb,var(--accent),transparent 88%)}
+  .addtaskrow .btn{font-size:12px}
+  /* タスク編集（学校モーダル） */
+  .taskedit{border-bottom:1px solid var(--line); padding:10px 12px}
+  .taskedit:last-child{border-bottom:0}
+  .taskedit:nth-child(even){background:var(--panel2)}
+  .te-head{display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+  .te-no{font-weight:700; color:var(--muted); min-width:16px; text-align:right}
+  .te-name{flex:1 1 150px; min-width:120px; font-weight:600}
+  .te-color{width:36px; height:30px; padding:2px; border:1px solid var(--line); border-radius:7px; background:var(--panel2); cursor:pointer}
+  .te-sel{width:auto; padding:6px 6px; font-size:12px}
+  .te-done{display:flex; align-items:center; gap:4px; font-size:12px; color:var(--muted); white-space:nowrap}
+  .te-ord{display:inline-flex; gap:2px}
+  .te-ord .btn{padding:1px 6px; font-size:10px; color:var(--muted)}
+  .te-del{padding:3px 8px}
+  .te-body{margin-top:8px; display:flex; flex-direction:column; gap:7px}
+  .te-body .te-daterow{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .te-body .lab{font-size:11px; color:var(--muted)}
+  .te-body input[type=date]{width:150px}
+  .te-pair{display:inline-flex; gap:8px; align-items:center; flex-wrap:wrap}
+  .modal-actions{display:flex; gap:8px; justify-content:flex-end; margin-top:16px}
+  .modal-actions .del{margin-right:auto; color:var(--danger); border-color:color-mix(in srgb,var(--danger),transparent 60%)}
+
+  /* ---------- Popover ---------- */
+  .pop{position:fixed; z-index:120; background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); width:280px; padding:12px 14px; display:none}
+  .pop.open{display:block}
+  .pop h4{margin:0 0 2px; font-size:14px; display:flex; align-items:center; gap:7px}
+  .pop .sub{font-size:12px; color:var(--muted); margin-bottom:8px}
+  .pop .kv{font-size:13px; margin:4px 0; display:flex; gap:8px}
+  .pop .kv .k{color:var(--muted); min-width:52px}
+  .pop .note{font-size:12px; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:6px 8px; margin:8px 0; white-space:pre-wrap}
+  .pop .actions{display:flex; gap:8px; margin-top:10px}
+  .pop .donebtn{flex:1}
+  .toast{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:9px 16px; border-radius:10px; font-size:13px; box-shadow:var(--shadow); z-index:200; opacity:0; transition:.25s; pointer-events:none}
+  .toast.show{opacity:1}
+  .hide{display:none !important}
+  /* ===== 印刷 / PDF（A3横・カレンダーのみ） ===== */
+  @page{ size: A3 landscape; margin: 10mm; }
+  body.printing{display:block; height:auto; overflow:visible; background:#fff}
+  body.printing header, body.printing .legend{display:none !important}
+  body.printing .overlay, body.printing .pop, body.printing .toast, body.printing .listview{display:none !important}
+  body.printing .scroller{overflow:visible; background:#fff}
+  body.printing .content{background:#fff}
+  body.printing .schoolgroup{break-inside:avoid; page-break-inside:avoid}
+  body.printing .decisionrow{break-inside:avoid; page-break-inside:avoid}
+  body.printing .axis, body.printing .corner, body.printing .leftcell{position:static !important}
+  body.printing .schoolmeta .reorder, body.printing .schoolmeta .actbtn, body.printing .schoolmeta [data-edit],
+  body.printing .schoolmeta .guidelink, body.printing .caret, body.printing .subreorder, body.printing .addtaskrow{display:none !important}
+  body.printing .decisionrow .after{display:none !important}
+  body.printing .row.sub .bar{overflow:visible}
+  body.printing .row.sub .bar .barlbl{overflow:visible}
+  body.printing .row.sub .bar.lbl-outside .barlbl{position:absolute; left:100%; margin-left:4px; color:var(--ink); white-space:nowrap}
+  body.printing .decel .decico{animation:none}
+  @media print{ body{margin:0} }
+
+  /* ---------- Googleドライブ同期 ---------- */
+  .dstat{font-weight:700}
+  .dstat.ok{color:var(--ok)} .dstat.sync{color:var(--accent)} .dstat.warn{color:var(--warn)} .dstat.bad{color:var(--danger)}
+  .pill.drive{cursor:pointer}
+  .drivemini{display:none; border:1px solid var(--line); background:var(--panel); border-radius:9px; font-size:16px; padding:3px 9px; line-height:1.3}
+  .drivemini.ok{color:var(--ok)} .drivemini.sync{color:var(--accent)} .drivemini.warn{color:var(--warn)} .drivemini.bad{color:#fff; background:var(--danger); border-color:var(--danger)}
+  .kvl{display:flex; gap:12px; padding:6px 0; border-bottom:1px dashed var(--line); font-size:13px}
+  .kvl>span{color:var(--muted); min-width:5em}
+  .kvl b{font-weight:600; overflow-wrap:anywhere}
+
+  /* ---------- デモ版 ---------- */
+  .demobar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:12px; color:#7a3e00;
+    background:#fff4e0; border:1px solid #f6c98a; border-radius:10px; padding:6px 10px; margin-bottom:8px}
+  :root[data-theme="dark"] .demobar{color:#ffd8a8; background:#3a2a12; border-color:#7a5420}
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .demobar{color:#ffd8a8; background:#3a2a12; border-color:#7a5420} }
+  .demobar .btn{margin-left:auto}
+  .demotag{font-size:11px; font-weight:800; color:#fff; background:#f08c00; border-radius:6px; padding:1px 7px; margin-left:6px}
+  body.printing .demobar{display:none}
+  .demobar .dshort{display:none}
+  @media (max-width:700px){
+    .demobar{font-size:11px; padding:4px 4px 4px 10px; margin-bottom:6px}
+    .demobar .dlong,.demotag{display:none} .demobar .dshort{display:inline}
+    .demobar .btn{padding:3px 9px; font-size:11px; min-height:0}
+  }
+
+  /* ---------- 表示切替（リスト / タイムライン） ---------- */
+  .viewtoggle{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; flex:0 0 auto}
+  .viewtoggle button{border:0; background:var(--panel); color:var(--muted); padding:6px 11px; font-size:12px; font-weight:600}
+  .viewtoggle button.on{background:var(--accent); color:#fff}
+  .menubtn{display:none}
+  .dashsum{display:none}
+
+  /* ---------- リスト表示（スマホ向け） ---------- */
+  .listview{display:none; flex:1 1 auto; overflow:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+    padding:12px 12px calc(20px + env(safe-area-inset-bottom))}
+  body.mode-list .listview{display:block}
+  body.mode-list .scroller, body.mode-list .legend{display:none}
+  .lv-wrap{max-width:860px; margin:0 auto}
+  .lv-card{background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-bottom:10px; position:relative}
+  .lv-card::before{content:""; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--sc,var(--accent))}
+  .lv-card.inactive{background:color-mix(in srgb,var(--muted) 12%, var(--panel))}
+  .lv-card.inactive::before{filter:grayscale(1); opacity:.5}
+  .lv-card.inactive .lv-name{color:var(--muted)}
+  .lv-head{display:flex; align-items:center; gap:10px; padding:12px 12px 12px 16px; cursor:pointer; min-height:56px}
+  .lv-title{flex:1; min-width:0}
+  .lv-name{font-weight:800; font-size:15px; overflow-wrap:anywhere; line-height:1.35}
+  .lv-badges{display:flex; gap:5px; flex-wrap:wrap; margin-top:4px; align-items:center}
+  .lv-badges .examchip,.lv-badges .ampm,.lv-badges .inactbadge{margin-left:0}
+  .lv-next{font-size:12px; color:var(--muted); margin-top:5px; display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+  .lv-next b{color:var(--ink); font-weight:600}
+  .lv-prog{font-size:12px; color:var(--muted); white-space:nowrap; text-align:right; flex:0 0 auto}
+  .lv-prog .mini{width:56px; height:5px; border-radius:999px; background:var(--line); overflow:hidden; margin-top:4px; margin-left:auto}
+  .lv-prog .mini>span{display:block; height:100%; background:var(--sc,var(--accent))}
+  .lv-caret{color:var(--muted); font-size:12px; transition:.15s; flex:0 0 auto}
+  .lv-card.open .lv-caret{transform:rotate(90deg)}
+  .lv-actions{display:flex; gap:6px; flex-wrap:wrap; padding:0 12px 10px 16px; align-items:center}
+  .lv-actions .btn{min-height:34px}
+  .lv-tasks{list-style:none; margin:0; padding:0; border-top:1px solid var(--line)}
+  .lv-task{display:flex; align-items:center; gap:10px; padding:9px 12px 9px 16px; border-bottom:1px solid var(--line); min-height:52px}
+  .lv-task:last-child{border-bottom:0}
+  .lv-check{width:28px; height:28px; border-radius:50%; border:2px solid var(--line); flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+    background:transparent; color:#fff; font-size:15px; font-weight:800; padding:0; line-height:1}
+  .lv-check.on{background:var(--ok); border-color:var(--ok)}
+  .lv-tbody{flex:1; min-width:0; cursor:pointer}
+  .lv-tlabel{font-size:14px; font-weight:600; overflow-wrap:anywhere}
+  .lv-tdate{font-size:12px; color:var(--muted)}
+  .lv-tdate.unset{color:var(--accent)}
+  .lv-task.done .lv-tlabel{text-decoration:line-through; color:var(--muted)}
+  .lv-task.done .lv-tdate{opacity:.7}
+  .lv-st{font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; white-space:nowrap; flex:0 0 auto}
+  .lv-st.overdue{color:#fff; background:var(--danger)}
+  .lv-st.soon{color:#3a2600; background:color-mix(in srgb,var(--warn) 55%, #fff)}
+  .lv-st.today{color:#fff; background:var(--warn)}
+  .lv-addtask{padding:8px 12px 12px 16px; border-top:1px solid var(--line)}
+  .lv-dec{--sc:var(--danger); background:color-mix(in srgb,var(--danger) 7%, var(--panel))}
+  .lv-dec .lv-head{cursor:default}
+  .lv-sectitle{font-size:12px; font-weight:700; color:var(--muted); margin:4px 4px 8px; display:flex; align-items:center; gap:8px}
+  .lv-addschool{width:100%; justify-content:center; min-height:46px; margin-top:4px}
+
+  /* ---------- タッチ端末：タップ領域・iOSの入力ズーム対策 ---------- */
+  @media (pointer:coarse){
+    .input,select,textarea,.namewrap input{font-size:16px}
+    .schoolmeta .actbtn{white-space:nowrap}
+    .timesel select{font-size:16px; padding:6px 6px}
+    .btn.sm{padding:7px 11px; font-size:13px}
+    .reorder .btn,.subreorder .btn,.te-ord .btn{padding:6px 10px; font-size:12px}
+    input[type=checkbox],input[type=radio]{width:20px; height:20px}
+    .te-done,.radios label,.checks label{min-height:32px}
+    .swatches .sw{width:32px; height:32px}
+    .alertlist li{padding:7px 0}
+    input[type=date]{min-height:40px}
+  }
+
+  /* タブレット等（タッチ＋広い画面）：タイムライン左列を広げてボタンを収める */
+  @media (pointer:coarse) and (min-width:701px){ :root{--leftw:340px} }
+  .alertlist li>span:first-child{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+
+  /* ---------- 狭い画面（スマホ） ---------- */
+  @media (max-width:700px){
+    :root{--leftw:150px}
+    header{padding-left:12px; padding-right:12px}
+    .brand{font-size:15px}
+    #rangePill{display:none}
+    .menubtn{display:inline-flex}
+    .drivemini{display:inline-flex}
+    .brandlong{display:none}
+    header:not(.menuopen) #themeBtn{display:none}
+    .viewtoggle button{padding:6px 9px}
+    header .toolrow, header .namewrap{display:none}
+    header.menuopen .toolrow{display:flex}
+    header.menuopen .namewrap{display:flex; order:10; flex:1 1 auto; font-size:13px}
+    header.menuopen #themeBtn{order:11}
+    header.menuopen .namewrap input{flex:1; width:auto}
+    .toolbar{gap:6px}
+    .toolbar .sep{display:none}
+    .filestat{max-width:none; width:100%}
+    .dashsum{display:flex; width:100%; margin-top:8px; justify-content:space-between; align-items:center; gap:8px;
+      background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:13px; color:var(--ink)}
+    .dashsum .ov{color:var(--danger); font-weight:700}
+    .dashsum .sn{color:var(--warn); font-weight:700}
+    .dash{display:none}
+    header.dashopen .dash{display:flex}
+    .dash .card{flex:1 1 40%; min-width:0}
+    .dash .progwrap,.alerts{flex-basis:100%}
+    .alertlist{max-height:30vh}
+    .itemedit{grid-template-columns:1fr}
+    /* モーダルは全画面 */
+    .overlay{padding:0}
+    .modal{width:100%; min-height:100%; border-radius:0; border:0; padding:calc(14px + env(safe-area-inset-top)) 14px 0}
+    .modal-actions{position:sticky; bottom:0; background:var(--panel); padding:10px 0 calc(12px + env(safe-area-inset-bottom)); margin-top:12px; border-top:1px solid var(--line); flex-wrap:wrap}
+    .modal-actions .btn{min-height:42px}
+    .te-name{flex-basis:100%; order:-1}
+    .te-head .te-no{display:none}
+    .te-pair{display:flex; width:100%}
+    .te-body input[type=date]{flex:1 1 calc(100% - 4em); width:auto; min-width:0}
+    .te-body .te-daterow .lab{min-width:2.5em}
+    .te-head .te-sel{flex:1 1 auto}
+    /* スマホのタイムラインは閲覧用：左列は名前と編集のみ */
+    .leftcell{overflow:hidden}
+    .row.schoolhdr .schoolmeta .actbtn,.row.schoolhdr .schoolmeta .reorder,.row.schoolhdr .fmtbadge,
+    .row.schoolhdr .examchip,.row.schoolhdr .ampm,.row.schoolhdr .inactbadge,.row.sub .subreorder{display:none}
+    .row.schoolhdr .schoolmeta{margin-left:20px; gap:10px}
+    .row2>*{min-width:100%}
+    /* 詳細はボトムシート */
+    .pop.sheet{left:8px !important; right:8px; top:auto !important; bottom:calc(8px + env(safe-area-inset-bottom)); width:auto; padding:16px}
+    .pop.sheet .actions .btn{min-height:44px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="demobar"><span><b>デモ版</b>：<span class="dlong">表示中の学校・データはすべて架空です。編集内容はこのブラウザ内にだけ保存されます。</span><span class="dshort">データはすべて架空です</span></span>
+    <button type="button" class="btn sm" id="demoReset">デモデータに戻す</button></div>
+  <div class="toprow">
+    <div class="brand"><span class="dot"></span><span><span class="brandlong">中学受験 </span>手続きトラッカー</span><span class="demotag">デモ</span></div>
+    <span class="pill" id="rangePill"></span>
+    <div class="spacer"></div>
+    <div class="namewrap">編集者 <input id="editorName" placeholder="お名前" maxlength="12" /></div>
+    <button type="button" class="drivemini hide" id="driveMini" title="Googleドライブ同期">☁</button>
+    <div class="viewtoggle" id="viewToggle">
+      <button type="button" data-view="list" title="リスト表示">リスト</button><button type="button" data-view="timeline" title="タイムライン表示">タイムライン</button>
+    </div>
+    <button class="btn ghost sm" id="themeBtn" title="テーマ切替">🌓</button>
+    <button class="btn sm menubtn" id="menuBtn" title="メニュー" aria-label="メニュー">☰</button>
+  </div>
+
+  <div class="toprow toolrow" style="margin-top:8px">
+    <div class="toolbar">
+      <button class="btn primary" id="addSchool">＋ 学校を追加</button>
+      <button class="btn sm" id="rangeBtn">📅 期間設定</button>
+      <button class="btn sm" id="decisionBtn">⚠ 判断</button>
+      <span class="sep"></span>
+      <button class="btn sm fsonly" id="openFile">📂 ファイルを開く</button>
+      <button class="btn sm fsonly" id="saveFile">💾 保存</button>
+      <button class="btn sm fsonly" id="reloadFile">🔄 再読込</button>
+      <span class="sep fsonly"></span>
+      <button class="btn sm" id="exportJson">⬇ JSON書き出し</button>
+      <button class="btn sm" id="importJson">⬆ JSON読み込み</button>
+      <button class="btn sm driveonly" id="driveBtn">☁ Googleドライブ</button>
+      <span class="sep"></span>
+      <button class="btn sm" id="printBtn">🖨 A3横PDF</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="filestat" id="fileStat"></div>
+  </div>
+
+  <button type="button" class="dashsum" id="dashSum"></button>
+  <div class="dash" id="dash"></div>
+</header>
+
+<div class="listview" id="listview"></div>
+
+<div class="scroller" id="scroller">
+  <div class="content" id="content">
+    <div class="axis" id="axis"></div>
+    <div class="rows" id="rows"></div>
+  </div>
+</div>
+
+<div class="legend" id="legend"></div>
+
+<!-- School edit modal -->
+<div class="overlay" id="schoolOverlay">
+  <div class="modal">
+    <h3 id="schoolModalTitle">学校を追加<button class="btn ghost close" data-close>✕</button></h3>
+    <div class="field hide" id="copyFromField">
+      <label>既存の学校からコピー（任意）</label>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+        <select class="input" id="copyFrom" style="flex:1; min-width:160px"></select>
+        <button class="btn" id="copyFromBtn" style="flex:0 0 auto">この内容をコピー</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px">選んだ学校のタスク構成・日程・出願情報を複製します（学校名は入力してください。完了状態はリセットされます）。</div>
+    </div>
+    <div class="row2">
+      <div class="field" style="flex:2">
+        <label>学校名</label>
+        <input class="input" id="f_name" placeholder="例）○○中学校（第1回）" />
+      </div>
+      <div class="field" style="flex:3">
+        <label>募集要項ページ URL（任意）</label>
+        <input class="input" id="f_url" type="url" placeholder="https://..." />
+      </div>
+    </div>
+    <div class="field">
+      <label>色</label>
+      <div class="swatches" id="f_swatches"></div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>出願形式（情報）</label>
+        <div class="radios" id="f_format">
+          <label><input type="radio" name="fmt" value="internet" /> Internet</label>
+          <label><input type="radio" name="fmt" value="mail" /> 郵送</label>
+          <label><input type="radio" name="fmt" value="window" /> 窓口</label>
+          <label><input type="radio" name="fmt" value="" /> 未定</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>必要書類（情報）</label>
+        <div class="checks">
+          <label><input type="checkbox" id="f_report" /> 報告書</label>
+          <label><input type="checkbox" id="f_grade" /> 通知表コピー</label>
+          <label><input type="checkbox" id="f_self" /> 自己申告書</label>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label>タスク（自由に追加・削除・並べ替え・名称/色/種別の編集ができます）</label>
+      <div class="itemsedit" id="f_items"></div>
+      <button class="btn sm" id="addTaskBtn" style="margin-top:8px">＋ タスクを追加</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn del hide" id="deleteSchool">この学校を削除</button>
+      <button class="btn" data-close>キャンセル</button>
+      <button class="btn primary" id="saveSchool">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Range modal -->
+<div class="overlay" id="rangeOverlay">
+  <div class="modal" style="width:420px">
+    <h3>タイムライン期間<button class="btn ghost close" data-close>✕</button></h3>
+    <div class="row2">
+      <div class="field"><label>開始日</label><input class="input" type="date" id="r_start" /></div>
+      <div class="field"><label>終了日</label><input class="input" type="date" id="r_end" /></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" data-close>キャンセル</button>
+      <button class="btn primary" id="saveRange">適用</button>
+    </div>
+  </div>
+</div>
+
+<!-- Decision (common events) modal -->
+<div class="overlay" id="decisionOverlay">
+  <div class="modal">
+    <h3>⚠ 判断（共通イベント）<button class="btn ghost close" data-close>✕</button></h3>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">特定の学校に紐づかない共通の判断ポイント（例：2/2 23:00 に 2/3 の受験校を決定）。内容は自由入力、期間/期日・時刻あり/なしを選べます。タイムラインの日付直下に表示されます。</div>
+    <div class="itemsedit" id="d_items"></div>
+    <button class="btn sm" id="addDecisionBtn" style="margin-top:8px">＋ 判断を追加</button>
+    <div class="modal-actions">
+      <button class="btn" data-close>キャンセル</button>
+      <button class="btn primary" id="saveDecisions">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Google Drive modal -->
+<div class="overlay" id="driveOverlay">
+  <div class="modal" style="width:460px">
+    <h3>☁ Googleドライブ同期<button class="btn ghost close" data-close>✕</button></h3>
+    <div id="driveBody"></div>
+  </div>
+</div>
+
+<!-- Detail popover -->
+<div class="pop" id="pop"></div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="fileInput" accept="application/json,.json" class="hide" />
+
+<script>
+"use strict";
+/* ===================== 定数・定義 ===================== */
+const LS_DATA="juken_demo_data", LS_EDITOR="juken_demo_editor", LS_THEME="juken_demo_theme";
+const DAY_MS=86400000;
+const PALETTE=["#4c6ef5","#0ea5a4","#f59e0b","#8b5cf6","#ec4899","#3b82f6","#10b981","#ef4444","#6366f1","#14b8a6","#f97316","#db2777"];
+// タスクの色パレット（用途別の既定色）
+const TC={apply:"#4c6ef5",doc:"#0ea5a4",fee:"#f59e0b",exam:"#8b5cf6",result:"#ec4899",enroll:"#3b82f6"};
+// 新規学校の初期タスク・テンプレート（各学校ごとに自由に追加/削除/並べ替え/編集できる）
+// mode: "period"(期間) | "deadline"(期日) ／ timeMode: "none"(時刻なし) | "single"(時刻あり) | "dual"(開始・終了に時刻)
+const DEFAULT_TASKS=[
+  {label:"出願手続き",color:TC.apply,mode:"period",timeMode:"dual"},
+  {label:"必要書類依頼",color:TC.doc,mode:"deadline",timeMode:"none"},
+  {label:"必要書類提出",color:TC.doc,mode:"deadline",timeMode:"none"},
+  {label:"受験料支払い",color:TC.fee,mode:"period",timeMode:"none"},
+  {label:"受験",color:TC.exam,mode:"period",timeMode:"dual"},
+  {label:"合格発表",color:TC.result,mode:"deadline",timeMode:"single"},
+  {label:"入学書類受け取り",color:TC.enroll,mode:"period",timeMode:"dual"},
+  {label:"入学手続き",color:TC.enroll,mode:"period",timeMode:"dual"},
+  {label:"納付金振り込み",color:TC.enroll,mode:"deadline",timeMode:"single"},
+];
+// 旧データ(items形式)→tasks配列への移行用メタ
+const OLD_ORDER=["appInfoCheck","appProcedure","docRequest","docSubmit","examFee","exam","result","docReceive","enrollment","payment"];
+const OLD_META={
+  appInfoCheck:{label:"出願情報確認",color:TC.apply,mode:"period",timeMode:"none"},
+  appProcedure:{label:"出願手続き",color:TC.apply,mode:"period",timeMode:"dual"},
+  docRequest:{label:"必要書類依頼",color:TC.doc,mode:"deadline",timeMode:"none"},
+  docSubmit:{label:"必要書類提出",color:TC.doc,mode:"deadline",timeMode:"none"},
+  examFee:{label:"受験料支払い",color:TC.fee,mode:"period",timeMode:"none"},
+  exam:{label:"受験",color:TC.exam,mode:"period",timeMode:"dual"},
+  result:{label:"合格発表",color:TC.result,mode:"deadline",timeMode:"single"},
+  docReceive:{label:"入学書類受け取り",color:TC.enroll,mode:"period",timeMode:"dual"},
+  enrollment:{label:"入学手続き",color:TC.enroll,mode:"period",timeMode:"dual"},
+  payment:{label:"納付金振り込み",color:TC.enroll,mode:"deadline",timeMode:"single"},
+};
+function newTask(t){ t=t||{}; let tm=(t.timeMode==="dual"||t.timeMode==="single")?t.timeMode:"none"; const mode=t.mode==="deadline"?"deadline":"period";
+  if(mode==="deadline"&&tm==="dual")tm="single";
+  return {id:t.id||uid(),label:t.label!==undefined?t.label:"新しいタスク",color:t.color||TC.apply,mode,timeMode:tm,
+    start:t.start||"",end:t.end||"",date:t.date||"",time:t.time||"",startTime:t.startTime||"",endTime:t.endTime||"",done:!!t.done,note:t.note||""}; }
+
+// 日本の祝日（受験シーズン中心。配列範囲変更に備え2026-2028を収録）
+const HOLIDAYS={
+ "2026-01-01":"元日","2026-01-12":"成人の日","2026-02-11":"建国記念の日","2026-02-23":"天皇誕生日",
+ "2026-03-20":"春分の日","2026-04-29":"昭和の日","2026-05-03":"憲法記念日","2026-05-04":"みどりの日",
+ "2026-05-05":"こどもの日","2026-07-20":"海の日","2026-08-11":"山の日","2026-09-21":"敬老の日",
+ "2026-09-23":"秋分の日","2026-10-12":"スポーツの日","2026-11-03":"文化の日","2026-11-23":"勤労感謝の日",
+ "2027-01-01":"元日","2027-01-11":"成人の日","2027-02-11":"建国記念の日","2027-02-23":"天皇誕生日",
+ "2027-03-21":"春分の日","2027-04-29":"昭和の日","2027-05-03":"憲法記念日","2027-05-04":"みどりの日",
+ "2027-05-05":"こどもの日","2027-07-19":"海の日","2027-08-11":"山の日","2027-09-20":"敬老の日",
+ "2027-09-23":"秋分の日","2027-10-11":"スポーツの日","2027-11-03":"文化の日","2027-11-23":"勤労感謝の日",
+ "2028-01-01":"元日","2028-01-10":"成人の日","2028-02-11":"建国記念の日","2028-02-23":"天皇誕生日","2028-03-20":"春分の日"
+};
+
+/* ===================== 状態 ===================== */
+let STATE=null;            // データ本体
+let fileHandle=null;       // File System Access ハンドル
+let fileLastModified=0;    // 最終読込/保存時の mtime
+let fileName="";           // 表示名
+const expanded=new Set();  // 展開中の学校id
+let DAY_W=34;              // 1日の横幅(px)。印刷時はA3幅に合わせて縮める
+const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const IS_TOUCH=window.matchMedia("(pointer:coarse)").matches;
+const supportsFS = ("showOpenFilePicker" in window) && ("showSaveFilePicker" in window) && window.isSecureContext;
+
+/* ===================== ユーティリティ ===================== */
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,"0");
+function parseDate(s){ if(!s)return null; const [y,m,d]=s.split("-").map(Number); if(!y||!m||!d)return null; return new Date(y,m-1,d); }
+function todayDate(){ const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); }
+function dayDiff(a,b){ return Math.round((a-b)/DAY_MS); }
+function fmtISO(d){ return d?d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()):""; }
+const WD=["日","月","火","水","木","金","土"];
+function isHol(d){ return d?(HOLIDAYS[fmtISO(d)]||null):null; }
+function fmtJ(s){ const d=parseDate(s); if(!d)return"未設定"; return (d.getMonth()+1)+"/"+d.getDate()+"("+WD[d.getDay()]+")"; }
+function nowISO(){ const n=new Date(),tz=-n.getTimezoneOffset(),sg=tz>=0?"+":"-",ab=Math.abs(tz);
+  return n.getFullYear()+"-"+pad(n.getMonth()+1)+"-"+pad(n.getDate())+"T"+pad(n.getHours())+":"+pad(n.getMinutes())+sg+pad(ab/60|0)+":"+pad(ab%60); }
+function fmtStamp(iso){ if(!iso)return"—"; const d=new Date(iso); if(isNaN(d))return"—";
+  return (d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes()); }
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),2200); }
+
+function blankSchool(){
+  return {id:uid(),name:"",color:PALETTE[(STATE?.schools.length||0)%PALETTE.length],order:STATE?STATE.schools.length:0,
+    active:true,url:"",applicationFormat:"",documents:{report:false,gradeCopy:false,selfReport:false},tasks:DEFAULT_TASKS.map(newTask)};
+}
+function defaultState(){
+  return {meta:{version:1,rangeStart:"2026-12-01",rangeEnd:"2027-02-28",lastModified:"",lastModifiedBy:""},schools:[],decisions:[]};
+}
+
+/* 項目の「判定日」= 期間:終了(なければ開始) / 期日:日付 */
+function alertDate(it){ if(it.mode==="period"){ return parseDate(it.end)||parseDate(it.start); } return parseDate(it.date); }
+function startOf(it){ return it.mode==="period"?(parseDate(it.start)||parseDate(it.end)):parseDate(it.date); }
+function hasDate(it){ return !!(it.mode==="period"?(it.start||it.end):it.date); }
+function statusOf(it){ // 'done' | 'overdue' | 'soon' | 'normal' | 'none'
+  if(!hasDate(it))return"none";
+  if(it.done)return"done";
+  const ad=alertDate(it); if(!ad)return"normal";
+  const diff=dayDiff(ad,todayDate());
+  if(diff<0)return"overdue"; if(diff<=7)return"soon"; return"normal";
+}
+
+/* ===================== 永続化(localStorage) ===================== */
+function saveLocal(){ try{ localStorage.setItem(LS_DATA,JSON.stringify(STATE)); }catch(e){} }
+function loadLocal(){ try{ const r=localStorage.getItem(LS_DATA); if(r)return JSON.parse(r);}catch(e){} return null; }
+function touch(){ STATE.meta.lastModified=nowISO(); STATE.meta.lastModifiedBy=$("#editorName").value.trim()||STATE.meta.lastModifiedBy||""; }
+function mutate(){ touch(); saveLocal(); render(); driveMarkDirty(); }
+
+/* データ健全化(読込時の後方互換) */
+function sanitize(data){
+  const s=defaultState();
+  if(data&&data.meta)Object.assign(s.meta,data.meta);
+  if(data&&Array.isArray(data.schools)){
+    s.schools=data.schools.map((sc,i)=>{
+      const n=blankSchool(); n.id=sc.id||uid(); n.name=sc.name||""; n.color=sc.color||PALETTE[i%PALETTE.length];
+      n.order=typeof sc.order==="number"?sc.order:i; n.applicationFormat=sc.applicationFormat||"";
+      n.documents={report:!!(sc.documents&&sc.documents.report),gradeCopy:!!(sc.documents&&sc.documents.gradeCopy),selfReport:!!(sc.documents&&sc.documents.selfReport)};
+      n.active=sc.active!==false;
+      n.url=typeof sc.url==="string"?sc.url:"";
+      if(Array.isArray(sc.tasks)&&sc.tasks.length){ n.tasks=sc.tasks.map(newTask); }
+      else if(sc.items&&typeof sc.items==="object"){ // 旧形式からの移行
+        n.tasks=OLD_ORDER.filter(k=>sc.items[k]).map(k=>newTask(Object.assign({},OLD_META[k],sc.items[k])));
+        if(!n.tasks.length)n.tasks=DEFAULT_TASKS.map(newTask);
+      }
+      return n;
+    }).sort((a,b)=>a.order-b.order);
+  }
+  s.decisions=(data&&Array.isArray(data.decisions))?data.decisions.map(newTask):[];
+  return s;
+}
+
+/* ===================== IndexedDB(ファイルハンドル保持) ===================== */
+function idb(){ return new Promise((res,rej)=>{ const r=indexedDB.open("juken_demo_fs",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("h"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function idbSet(k,v){ try{ const db=await idb(); return new Promise((res)=>{ const t=db.transaction("h","readwrite"); t.objectStore("h").put(v,k); t.oncomplete=()=>res(); t.onerror=()=>res(); }); }catch(e){} }
+async function idbGet(k){ try{ const db=await idb(); return new Promise((res)=>{ const t=db.transaction("h","readonly"); const q=t.objectStore("h").get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>res(null); }); }catch(e){ return null; } }
+
+/* ===================== File System Access ===================== */
+async function verifyPerm(handle,write){ const opt={mode:write?"readwrite":"read"};
+  if((await handle.queryPermission(opt))==="granted")return true;
+  if((await handle.requestPermission(opt))==="granted")return true; return false; }
+
+async function openFile(){
+  try{
+    const [h]=await window.showOpenFilePicker({types:[{description:"JSON",accept:{"application/json":[".json"]}}]});
+    if(!await verifyPerm(h,false))return;
+    const f=await h.getFile(); const txt=await f.text();
+    STATE=sanitize(JSON.parse(txt)); fileHandle=h; fileName=f.name; fileLastModified=f.lastModified;
+    await idbSet("dataFile",h); applyEditorNameFromState(); saveLocal(); render(); driveMarkDirty();
+    toast("ファイルを読み込みました："+f.name);
+  }catch(e){ if(e&&e.name!=="AbortError")toast("読み込みに失敗しました"); }
+}
+async function connectNewFile(){
+  try{
+    const h=await window.showSaveFilePicker({suggestedName:"juken-data.json",types:[{description:"JSON",accept:{"application/json":[".json"]}}]});
+    if(!await verifyPerm(h,true))return;
+    fileHandle=h; fileName=h.name||"juken-data.json"; await writeFile(true); await idbSet("dataFile",h);
+    render(); toast("保存先に接続しました："+fileName);
+  }catch(e){ if(e&&e.name!=="AbortError")toast("接続に失敗しました"); }
+}
+async function writeFile(force){
+  if(!fileHandle)return;
+  try{
+    if(!await verifyPerm(fileHandle,true)){ toast("書き込み権限がありません"); return; }
+    if(!force){ const cur=await fileHandle.getFile();
+      if(cur.lastModified>fileLastModified+1500){
+        if(!confirm("ファイルが他の端末/人により更新されています。\n\nこのまま上書きすると相手の変更が失われる可能性があります。\n先に「再読込」を推奨します。\n\nこのまま上書きしますか？"))return;
+      }
+    }
+    touch(); saveLocal();
+    const w=await fileHandle.createWritable(); await w.write(JSON.stringify(STATE,null,2)); await w.close();
+    const f=await fileHandle.getFile(); fileLastModified=f.lastModified; render();
+    toast("保存しました");
+  }catch(e){ toast("保存に失敗しました"); }
+}
+async function reloadFile(){
+  if(!fileHandle)return;
+  try{ if(!await verifyPerm(fileHandle,false))return;
+    const f=await fileHandle.getFile(); STATE=sanitize(JSON.parse(await f.text())); fileLastModified=f.lastModified;
+    applyEditorNameFromState(); saveLocal(); render(); driveMarkDirty(); toast("最新の内容を再読込しました");
+  }catch(e){ toast("再読込に失敗しました"); }
+}
+async function tryRelinkHandle(){
+  if(!supportsFS)return;
+  const h=await idbGet("dataFile");
+  if(h){ fileHandle=h; fileName=h.name||"juken-data.json";
+    try{ if((await h.queryPermission({mode:"readwrite"}))==="granted"){ const f=await h.getFile(); fileLastModified=f.lastModified; } }catch(e){}
+  }
+}
+
+/* 手動 JSON */
+async function exportJson(){
+  touch(); saveLocal();
+  const text=JSON.stringify(STATE,null,2);
+  const name=(fileName||"juken-data.json").replace(/\.json$/,"")+".json";
+  // スマホ/タブレット：共有シート（AirDrop・LINE・ファイルに保存 など）
+  if(IS_TOUCH&&navigator.canShare){
+    try{ const f=new File([text],name,{type:"application/json"});
+      if(navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:name}); toast("JSONを共有しました"); return; }
+    }catch(e){ if(e&&e.name==="AbortError")return; }
+  }
+  const blob=new Blob([text],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast("JSONを書き出しました");
+}
+function importJson(){ $("#fileInput").click(); }
+$("#fileInput").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f)return; const rd=new FileReader();
+  rd.onload=()=>{ try{ STATE=sanitize(JSON.parse(rd.result)); applyEditorNameFromState(); saveLocal(); render(); driveMarkDirty(); toast("JSONを読み込みました"); }
+    catch(err){ toast("JSONの形式が不正です"); } };
+  rd.readAsText(f); e.target.value="";
+});
+
+function applyEditorNameFromState(){ /* ファイル側の編集者名は保持のみ。自分の名前欄は維持 */ }
+
+/* ===================== レンダリング ===================== */
+function dayList(){
+  const s=parseDate(STATE.meta.rangeStart), e=parseDate(STATE.meta.rangeEnd);
+  const out=[]; if(!s||!e||e<s)return out;
+  for(let d=new Date(s); d<=e; d=new Date(d.getTime()+DAY_MS)) out.push(new Date(d));
+  return out;
+}
+function xFor(d,days){ const i=dayDiff(d,days[0]); return i*DAY_W; }
+function clampIdx(i,days){ return Math.max(0,Math.min(days.length-1,i)); }
+
+function renderAxis(days){
+  const axis=$("#axis");
+  if(!days.length){ axis.innerHTML=`<div class="corner">学校＼日付</div><div style="padding:10px;color:var(--muted)">期間が未設定です</div>`; return; }
+  // months
+  let months="",cur=null,start=0;
+  const groups=[];
+  days.forEach((d,i)=>{ const key=d.getFullYear()+"-"+d.getMonth(); if(key!==cur){ if(cur!==null)groups.push({from:start,to:i-1,d:days[start]}); cur=key; start=i; } });
+  groups.push({from:start,to:days.length-1,d:days[start]});
+  groups.forEach(g=>{ const w=(g.to-g.from+1)*DAY_W; months+=`<div class="mon" style="width:${w}px;flex:0 0 ${w}px">${g.d.getFullYear()}年${g.d.getMonth()+1}月</div>`; });
+  const today=todayDate();
+  let daysHtml="";
+  days.forEach(d=>{ const wd=d.getDay(); const hol=isHol(d); const cls=["day"]; if(wd===6)cls.push("sat"); if(wd===0||hol)cls.push("sun");
+    if(d.getTime()===today.getTime())cls.push("today");
+    daysHtml+=`<div class="${cls.join(" ")}"${hol?` title="${esc(hol)}"`:""}><span class="dn">${d.getDate()}</span><span class="wd">${hol?"祝":WD[wd]}</span></div>`; });
+  const totalW=days.length*DAY_W;
+  axis.innerHTML=`<div class="corner">学校＼日付</div>
+    <div class="axcol"><div class="months" style="width:${totalW}px">${months}</div>
+    <div class="days" style="width:${totalW}px">${daysHtml}</div></div>`;
+}
+
+function barHtml(it,days,klass){
+  const si=clampIdx(dayDiff(startOf(it),days[0]),days);
+  let ei;
+  if(it.mode==="period"){ const e=parseDate(it.end)||parseDate(it.start); ei=clampIdx(dayDiff(e,days[0]),days); }
+  else ei=si;
+  const left=si*DAY_W, w=Math.max(DAY_W,(ei-si+1)*DAY_W-2);
+  return {left,w};
+}
+
+function elClass(it){ const st=statusOf(it); let c="el"; if(st==="done")c+=" done"; else if(st==="overdue")c+=" overdue"; else if(st==="soon")c+=" soon"; return c; }
+
+function taskTimeLabel(t){
+  if(t.timeMode==="dual"){ const a=t.startTime||"",b=t.endTime||""; if(a||b)return (a||"")+(b?"〜"+b:""); }
+  if(t.timeMode!=="none"&&t.time)return t.time;
+  return "";
+}
+/* 学校名の横に出す「受験日」。既定の「受験」/「入試」タスクを自動判定（受験料・受験票等は除外） */
+function examTaskOf(sc){
+  const c=sc.tasks.filter(t=>/受験|入試/.test(t.label)&&!/料|費|票|説明|情報|確認/.test(t.label)&&hasDate(t));
+  if(!c.length)return null;
+  c.sort((a,b)=>startOf(a)-startOf(b));
+  return c.find(t=>t.label==="受験"||t.label==="入試")||c[0];
+}
+function examTimeOf(t){ if(!t)return""; return t.timeMode==="dual"?(t.startTime||""):(t.timeMode!=="none"?(t.time||""):""); }
+
+function renderRows(days){
+  const rows=$("#rows"); rows.innerHTML="";
+  if(!STATE.schools.length){
+    rows.innerHTML=`<div class="emptyhint"><div class="big">まだ学校が登録されていません</div>
+      「＋ 学校を追加」から1校ずつ入力してください。<br><br>
+      <button class="btn" data-seed>サンプルを入れてみる</button></div>`;
+    return;
+  }
+  const totalW=days.length*DAY_W;
+  // grid background
+  const grid=document.createElement("div"); grid.className="gridbg"; grid.style.width=totalW+"px";
+  const today=todayDate();
+  days.forEach((d,i)=>{ const wd=d.getDay(); const hol=isHol(d);
+    if(wd===6||wd===0||hol){ const b=document.createElement("div"); b.className="wkend "+(wd===6?"sat":"sun"); b.style.left=(i*DAY_W)+"px"; b.style.width=DAY_W+"px"; grid.appendChild(b); }
+    if(d.getDate()===1||i===0){ const v=document.createElement("div"); v.className="vline"; v.style.left=(i*DAY_W)+"px"; grid.appendChild(v); }
+    if(d.getTime()===today.getTime()){ const t=document.createElement("div"); t.className="todayline"; t.style.left=(i*DAY_W+DAY_W/2)+"px"; grid.appendChild(t); }
+  });
+  rows.appendChild(grid);
+
+  // ===== 判断（共通イベント）行：日付の直下 =====
+  {
+    const drow=document.createElement("div"); drow.className="row decisionrow";
+    const dl=document.createElement("div"); dl.className="leftcell";
+    dl.innerHTML=`<div class="itemlabel declabel"><span class="decicon">⚠</span> 判断</div>
+      <span class="subreorder"><button class="btn ghost sm" data-editdecisions title="判断を編集・追加">✎</button></span>`;
+    const decs=(STATE.decisions||[]).filter(hasDate);
+    const STEP=18, decH=Math.max(34, decs.length*STEP+8);
+    const dlane=document.createElement("div"); dlane.className="lane"; dlane.style.width=totalW+"px"; dlane.style.height=decH+"px";
+    decs.forEach((t,di)=>{ const topY=3+di*STEP;  // 1段ずつ下にずらして重なり回避
+      if(t.mode==="period"){ const g=barHtml(t,days); const el=document.createElement("div"); el.className=elClass(t)+" decel";
+        const ttl=`${rangeFullText(t)}${t.label?"  "+t.label:""}`;
+        el.innerHTML=`<div class="decbar" style="left:${g.left}px;width:${g.w}px;top:${topY}px" data-decision="${t.id}" title="${esc(ttl)}"><span class="decico">⚠</span><span class="declbl">${esc(ttl)}</span></div>`;
+        dlane.appendChild(el);
+      } else { const x=clampIdx(dayDiff(parseDate(t.date),days[0]),days)*DAY_W+DAY_W/2; const el=document.createElement("div"); el.className=elClass(t)+" decel";
+        const ttl=`${fmtJ(t.date)}${taskTimeLabel(t)?" "+taskTimeLabel(t):""}${t.label?"  "+t.label:""}`;
+        el.innerHTML=`<div class="decpin" style="left:${x}px;top:${topY}px" data-decision="${t.id}" title="${esc(ttl)}"><span class="decico">⚠</span><span class="declbl">${esc(ttl)}</span></div>`;
+        dlane.appendChild(el);
+      }
+    });
+    if(!decs.length) dlane.innerHTML=`<div class="after" style="left:6px;color:var(--muted)" data-editdecisions>＋ 判断ポイントを追加</div>`;
+    drow.appendChild(dl); drow.appendChild(dlane); rows.appendChild(drow);
+  }
+
+  STATE.schools.forEach(sc=>{
+    const isExp=expanded.has(sc.id);
+    const grp=document.createElement("div"); grp.className="schoolgroup";
+    const total=sc.tasks.filter(hasDate).length;
+    const done=sc.tasks.filter(t=>hasDate(t)&&t.done).length;
+    const fmt={internet:"Internet",mail:"郵送",window:"窓口","":""}[sc.applicationFormat]||"";
+    const exT=examTaskOf(sc);
+    const examDateStr=exT?fmtJ(exT.mode==="period"?exT.start:exT.date):"";
+    const examT=exT?examTimeOf(exT):"";
+    const examChip=exT?`<span class="examchip" title="受験日 ${esc(examDateStr)}${examT?" "+examT:""}">${examDateStr}</span>`:"";
+    const ampm=examT?(parseInt(examT.split(":")[0],10)<12?"AM":"PM"):"";
+    const ampmBadge=ampm?`<span class="ampm ${ampm.toLowerCase()}" title="受験 ${examT}">${ampm}</span>`:"";
+
+    // school header row
+    const inact=sc.active===false?" inactive":"";
+    const inactBadge=sc.active===false?'<span class="inactbadge">除外中</span>':'';
+    const hdr=document.createElement("div"); hdr.className="row schoolhdr"+(isExp?" expanded":"")+inact;
+    const left=document.createElement("div"); left.className="leftcell";
+    left.innerHTML=`<div class="schoolname" data-expand="${sc.id}">
+        <span class="caret">▶</span><span class="swatch" style="background:${sc.color}"></span>
+        <span class="nm" title="${esc(sc.name||"（名称未設定）")}">${esc(sc.name||"（名称未設定）")}</span>${inactBadge}${examChip}${ampmBadge}</div>
+      <div class="schoolmeta">
+        ${fmt?`<span class="fmtbadge">${fmt}</span>`:""}
+        <span class="ring">${done}/${total}</span>
+        ${sc.url?`<a class="guidelink" href="${esc(normUrl(sc.url))}" target="_blank" rel="noopener" title="募集要項ページを開く">🔗</a>`:""}
+        <button class="btn ghost sm actbtn${sc.active===false?" on":""}" data-toggleactive="${sc.id}" title="${sc.active===false?'有効化してカウントに戻す':'カウント対象から除外（インアクティブ化）'}">${sc.active===false?'復活':'除外'}</button>
+        <span class="reorder"><button class="btn ghost" data-up="${sc.id}" title="上へ">▲</button><button class="btn ghost" data-down="${sc.id}" title="下へ">▼</button></span>
+        <button class="btn ghost sm" data-edit="${sc.id}" title="編集">✎</button>
+      </div>`;
+    const lane=document.createElement("div"); lane.className="lane"; lane.style.width=totalW+"px";
+
+    if(!isExp){
+      // collapsed: すべてのタスクを1レーンに
+      sc.tasks.forEach(t=>{ if(!hasDate(t))return;
+        if(t.mode==="period"){ const g=barHtml(t,days); const el=document.createElement("div"); el.className=elClass(t);
+          el.innerHTML=`<div class="bar" style="left:${g.left}px;width:${g.w}px;background:${sc.color}" data-item="${sc.id}:${t.id}"></div>`;
+          lane.appendChild(el);
+        } else { const x=clampIdx(dayDiff(parseDate(t.date),days[0]),days)*DAY_W+DAY_W/2; const el=document.createElement("div"); el.className=elClass(t);
+          el.innerHTML=`<div class="pin" style="left:${x}px" data-item="${sc.id}:${t.id}"><div class="dia" style="background:${sc.color}"></div></div>`;
+          lane.appendChild(el);
+        }
+      });
+    }
+    hdr.appendChild(left); hdr.appendChild(lane); grp.appendChild(hdr);
+
+    if(isExp){
+      sc.tasks.forEach((t,ti)=>{
+        const sub=document.createElement("div"); sub.className="row sub"+inact;
+        const sl=document.createElement("div"); sl.className="leftcell";
+        const doneCls=t.done?" done":"";
+        sl.innerHTML=`<div class="itemlabel${doneCls}" title="${esc(t.label)}"><span class="catdot" style="background:${sc.color}"></span>${ti+1}. ${esc(t.label)}</div>
+          <span class="subreorder"><button class="btn ghost" data-tup="${sc.id}:${t.id}" title="上へ">▲</button><button class="btn ghost" data-tdn="${sc.id}:${t.id}" title="下へ">▼</button></span>`;
+        const slane=document.createElement("div"); slane.className="lane"; slane.style.width=totalW+"px";
+        if(hasDate(t)){
+          const tl=taskTimeLabel(t); const tbadge=tl?`<span class="timebadge">${tl}</span>`:"";
+          if(t.mode==="period"){ const g=barHtml(t,days); const el=document.createElement("div"); el.className=elClass(t);
+            el.innerHTML=`<div class="bar" style="left:${g.left}px;width:${g.w}px;background:${sc.color}" data-item="${sc.id}:${t.id}">
+              <span class="checkmini">${t.done?"✓":""}</span><span class="barlbl">${rangeFullText(t)}</span></div>`;
+            slane.appendChild(el);
+          } else { const x=clampIdx(dayDiff(parseDate(t.date),days[0]),days)*DAY_W+DAY_W/2; const el=document.createElement("div"); el.className=elClass(t);
+            el.innerHTML=`<div class="pin" style="left:${x}px" data-item="${sc.id}:${t.id}"><div class="dia" style="background:${sc.color}"></div>
+              <span class="lbl">${t.done?"✓ ":""}${fmtJ(t.date)}${tl?" "+tl:""}</span></div>`;
+            slane.appendChild(el);
+          }
+        } else {
+          slane.innerHTML=`<div class="after" style="left:6px;color:var(--muted)" data-item="${sc.id}:${t.id}">＋ 日程を設定</div>`;
+        }
+        sub.appendChild(sl); sub.appendChild(slane); grp.appendChild(sub);
+      });
+      // タスク追加行
+      const addrow=document.createElement("div"); addrow.className="row sub addtaskrow"+inact;
+      const al=document.createElement("div"); al.className="leftcell";
+      al.innerHTML=`<button class="btn sm" data-addtask="${sc.id}">＋ タスクを追加</button>`;
+      const alane=document.createElement("div"); alane.className="lane"; alane.style.width=totalW+"px";
+      addrow.appendChild(al); addrow.appendChild(alane); grp.appendChild(addrow);
+    }
+    rows.appendChild(grp);
+  });
+}
+function rangeText(it){ const s=fmtJ(it.start), e=it.end?fmtJ(it.end):""; return e&&e!==s?s+"〜"+e:s; }
+/* 期間の表示：開始「日付 時刻」〜 終了「日付 時刻」（同日なら日付は1回のみ） */
+function rangeFullText(t){
+  const sD=t.start?fmtJ(t.start):"";
+  const eD=(t.end&&t.end!==t.start)?fmtJ(t.end):"";
+  if(t.timeMode==="dual"){
+    const sT=t.startTime?" "+t.startTime:"", eT=t.endTime?" "+t.endTime:"";
+    if(eD)return `${sD}${sT}〜${eD}${eT}`;
+    if(t.endTime)return `${sD}${sT}〜${t.endTime}`;   // 同日で終了時刻あり
+    return `${sD}${sT}`;
+  }
+  if(t.timeMode==="single"){
+    const tm=t.time?" "+t.time:"";
+    return eD?`${sD}${tm}〜${eD}`:`${sD}${tm}`;
+  }
+  return eD?`${sD}〜${eD}`:sD;
+}
+function esc(s){ return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function normUrl(u){ u=(u||"").trim(); if(!u)return""; if(!/^https?:\/\//i.test(u))u="https://"+u; return u; }
+
+function renderDash(){
+  const dash=$("#dash");
+  const schools=STATE.schools;
+  const active=schools.filter(s=>s.active!==false);
+  const inactiveCount=schools.length-active.length;
+  let total=0,done=0; const upcoming=[],overdue=[];
+  active.forEach(sc=>sc.tasks.forEach(t=>{ if(!hasDate(t))return; total++;
+    if(t.done){done++;return;} const ad=alertDate(t); if(!ad)return; const diff=dayDiff(ad,todayDate());
+    const row={sc,t,ad,diff};
+    if(diff<0)overdue.push(row); else upcoming.push(row);
+  }));
+  upcoming.sort((a,b)=>a.ad-b.ad); overdue.sort((a,b)=>a.ad-b.ad);
+  const pct=total?Math.round(done/total*100):0;
+  const mkli=(r)=>`<li data-goto="${r.sc.id}:${r.t.id}"><span>${esc(r.sc.name||"（未設定）")}・${esc(r.t.label)}</span><span class="d">${fmtJ(r.t.mode==="period"?fmtISO(r.ad):r.t.date)}${r.diff<0?`（${-r.diff}日超過）`:r.diff===0?"（今日）":`（あと${r.diff}日）`}</span></li>`;
+  dash.innerHTML=`
+    <div class="card"><div class="k">対象校数</div><div class="v">${active.length}<small> 校${inactiveCount?`・除外 ${inactiveCount}`:''}</small></div></div>
+    <div class="card progwrap"><div class="k">全体進捗</div><div class="v">${pct}<small>%（${done}/${total}）</small></div>
+      <div class="progbar"><span style="width:${pct}%"></span></div></div>
+    <div class="alerts">
+      <div class="alertcol overdue"><h4>⚠ 期限超過・未完了 (${overdue.length})</h4>
+        <ul class="alertlist">${overdue.length?overdue.slice(0,20).map(mkli).join(""):'<li class="empty">なし 🎉</li>'}</ul></div>
+      <div class="alertcol soon"><h4>⏰ これからの予定 (${upcoming.length})</h4>
+        <ul class="alertlist">${upcoming.length?upcoming.slice(0,20).map(mkli).join(""):'<li class="empty">なし</li>'}</ul></div>
+    </div>`;
+  const soon7=upcoming.filter(r=>r.diff<=7).length;
+  $("#dashSum").innerHTML=`<span>進捗 <b>${pct}%</b>（${done}/${total}）</span>
+    <span>${overdue.length?`<span class="ov">⚠ 超過 ${overdue.length}</span> `:""}${soon7?`<span class="sn">⏰ 7日以内 ${soon7}</span>`:(overdue.length?"":"予定どおり")}</span>
+    <span style="color:var(--muted)">${$("header").classList.contains("dashopen")?"▲":"▼"}</span>`;
+}
+
+function renderFileStat(){
+  const s=$("#fileStat"); const m=STATE.meta;
+  let parts=[];
+  const di=driveEnabled?driveStatusInfo():null;
+  if(di){ parts.push(`<span class="pill drive" data-drive title="Googleドライブ同期"><span class="dstat ${di.cls}">☁ ${esc(di.txt)}</span></span>`); }
+  if(fileHandle){ parts.push(`<span class="pill live">● ${esc(fileName)}</span>`); }
+  else if(supportsFS&&!di){ parts.push(`<span class="pill">未接続</span>`); }
+  const mini=$("#driveMini"); mini.classList.toggle("hide",!di); if(di){ mini.className="drivemini "+di.cls; mini.title="Googleドライブ："+di.txt; }
+  parts.push(`最終更新 <b>${fmtStamp(m.lastModified)}</b>${m.lastModifiedBy?` / ${esc(m.lastModifiedBy)}`:""}`);
+  s.innerHTML=parts.join(" ");
+  $("#rangePill").textContent=`${(STATE.meta.rangeStart||"").replace(/-/g,"/")} 〜 ${(STATE.meta.rangeEnd||"").replace(/-/g,"/")}`;
+}
+
+function renderLegend(){
+  const l=$("#legend");
+  l.innerHTML=`<span class="it" style="font-weight:700;color:var(--ink)">凡例</span>
+    <span class="it"><span class="sw" style="background:var(--muted)"></span>期間（バー）</span>
+    <span class="it"><span class="dia2" style="background:var(--muted)"></span>期日（ピン）</span>
+    <span class="it"><span class="sw" style="background:var(--sun);border:1px solid var(--line)"></span>土日祝</span>
+    <span class="it">色＝学校ごと</span>
+    <span style="width:14px"></span>
+    <span class="it">⚠ 超過</span><span class="it">⏰ 7日以内</span><span class="it">✓ 完了</span>
+    ${supportsFS||(driveEnabled&&DRV.connected)?"":'<span style="margin-left:auto;color:var(--warn)">※このブラウザは直接ファイル保存に非対応。JSON書き出し/読み込みをご利用ください。</span>'}`;
+}
+
+/* ===================== リスト表示（スマホ向け） ===================== */
+function taskDateText(t){
+  if(!hasDate(t))return"";
+  if(t.mode==="period")return rangeFullText(t);
+  const tl=taskTimeLabel(t); return fmtJ(t.date)+(tl?" "+tl:"");
+}
+function statusChip(t){
+  const st=statusOf(t); if(st!=="overdue"&&st!=="soon")return"";
+  const diff=dayDiff(alertDate(t),todayDate());
+  if(st==="overdue")return `<span class="lv-st overdue">${-diff}日超過</span>`;
+  if(diff===0)return `<span class="lv-st today">今日</span>`;
+  return `<span class="lv-st soon">あと${diff}日</span>`;
+}
+/* 次にやること：期限超過があればその最古、なければ判定日が最も近い未完了タスク */
+function nextTaskOf(sc){
+  const c=sc.tasks.filter(t=>hasDate(t)&&!t.done).sort((a,b)=>alertDate(a)-alertDate(b));
+  return c[0]||null;
+}
+function lvTaskHtml(t,checkAttr,itemAttr,no){
+  const dt=taskDateText(t);
+  return `<li class="lv-task${t.done?" done":""}">
+    <button type="button" class="lv-check${t.done?" on":""}" ${checkAttr} aria-label="${t.done?"未完了に戻す":"完了にする"}">${t.done?"✓":""}</button>
+    <div class="lv-tbody" ${itemAttr}>
+      <div class="lv-tlabel">${no?no+". ":""}${esc(t.label||"（内容未入力）")}</div>
+      <div class="lv-tdate${dt?"":" unset"}">${dt?esc(dt):"＋ 日程を設定"}</div>
+    </div>
+    ${t.done?"":statusChip(t)}
+  </li>`;
+}
+function renderList(){
+  const lv=$("#listview");
+  if(!document.body.classList.contains("mode-list")){ lv.innerHTML=""; return; }
+  if(!STATE.schools.length){
+    lv.innerHTML=`<div class="emptyhint"><div class="big">まだ学校が登録されていません</div>
+      「＋ 学校を追加」から1校ずつ入力してください。<br><br>
+      <button class="btn primary" data-addschool>＋ 学校を追加</button>
+      <button class="btn" data-seed>サンプルを入れてみる</button></div>`;
+    return;
+  }
+  let h=`<div class="lv-wrap">`;
+  // 判断（共通イベント）
+  const decs=(STATE.decisions||[]).slice().sort((a,b)=>(startOf(a)||0)-(startOf(b)||0));
+  h+=`<div class="lv-card lv-dec"><div class="lv-head"><div class="lv-title"><div class="lv-name"><span class="decicon">⚠</span> 判断（共通）</div></div>
+      <button class="btn sm" data-editdecisions>${decs.length?"✎ 編集":"＋ 追加"}</button></div>`;
+  if(decs.length){ h+=`<ul class="lv-tasks">`+decs.map(t=>lvTaskHtml(t,`data-dcheck="${t.id}"`,`data-decision="${t.id}"`)).join("")+`</ul>`; }
+  h+=`</div>`;
+  h+=`<div class="lv-sectitle">学校（${STATE.schools.length}）</div>`;
+  STATE.schools.forEach((sc,si)=>{
+    const isExp=expanded.has(sc.id);
+    const total=sc.tasks.filter(hasDate).length, done=sc.tasks.filter(t=>hasDate(t)&&t.done).length;
+    const pct=total?Math.round(done/total*100):0;
+    const fmt={internet:"Internet",mail:"郵送",window:"窓口"}[sc.applicationFormat]||"";
+    const exT=examTaskOf(sc);
+    const examDateStr=exT?fmtJ(exT.mode==="period"?exT.start:exT.date):"";
+    const examT=exT?examTimeOf(exT):"";
+    const ampm=examT?(parseInt(examT.split(":")[0],10)<12?"AM":"PM"):"";
+    const nx=nextTaskOf(sc);
+    const inactive=sc.active===false;
+    h+=`<div class="lv-card${isExp?" open":""}${inactive?" inactive":""}" style="--sc:${sc.color}">
+      <div class="lv-head" data-expand="${sc.id}">
+        <div class="lv-title">
+          <div class="lv-name">${esc(sc.name||"（名称未設定）")}</div>
+          <div class="lv-badges">
+            ${inactive?'<span class="inactbadge">除外中</span>':""}
+            ${exT?`<span class="examchip">受験 ${examDateStr}${examT?" "+examT:""}</span>`:""}
+            ${ampm?`<span class="ampm ${ampm.toLowerCase()}">${ampm}</span>`:""}
+            ${fmt?`<span class="fmtbadge">${fmt}</span>`:""}
+          </div>
+          ${!isExp&&nx?`<div class="lv-next">次：<b>${esc(nx.label)}</b> ${esc(taskDateText(nx))} ${statusChip(nx)}</div>`:""}
+        </div>
+        <div class="lv-prog">${done}/${total}<div class="mini"><span style="width:${pct}%"></span></div></div>
+        <span class="lv-caret">▶</span>
+      </div>`;
+    if(isExp){
+      h+=`<div class="lv-actions">
+          <button class="btn sm" data-edit="${sc.id}">✎ 編集</button>
+          ${sc.url?`<a class="btn sm" href="${esc(normUrl(sc.url))}" target="_blank" rel="noopener" style="text-decoration:none">🔗 募集要項</a>`:""}
+          <button class="btn sm actbtn${inactive?" on":""}" data-toggleactive="${sc.id}">${inactive?"復活":"除外"}</button>
+          <span class="reorder"><button class="btn ghost" data-up="${sc.id}" title="上へ"${si===0?" disabled":""}>▲</button><button class="btn ghost" data-down="${sc.id}" title="下へ"${si===STATE.schools.length-1?" disabled":""}>▼</button></span>
+        </div>
+        <ul class="lv-tasks">${sc.tasks.map((t,ti)=>lvTaskHtml(t,`data-check="${sc.id}:${t.id}"`,`data-item="${sc.id}:${t.id}"`,ti+1)).join("")}</ul>
+        <div class="lv-addtask"><button class="btn sm" data-addtask="${sc.id}">＋ タスクを追加</button></div>`;
+    }
+    h+=`</div>`;
+  });
+  h+=`<button class="btn primary lv-addschool" data-addschool>＋ 学校を追加</button></div>`;
+  lv.innerHTML=h;
+}
+
+/* ===================== 表示モード ===================== */
+const LS_VIEW="juken_demo_view";
+const mqNarrow=window.matchMedia("(max-width:700px)");
+let viewPref=localStorage.getItem(LS_VIEW)||"auto"; // "auto" | "list" | "timeline"
+function currentView(){ return viewPref==="auto"?(mqNarrow.matches?"list":"timeline"):viewPref; }
+function applyView(){
+  const v=currentView(), wasList=document.body.classList.contains("mode-list");
+  document.body.classList.toggle("mode-list",v==="list");
+  $$("#viewToggle [data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
+  if(wasList&&v!=="list")scrolledToToday=false; // タイムラインに戻したら今日付近へ
+}
+function setView(v){ viewPref=v; try{localStorage.setItem(LS_VIEW,v);}catch(e){} applyView(); render(); }
+
+let scrolledToToday=false;
+function render(){
+  document.documentElement.style.setProperty('--dayw', DAY_W+'px');
+  const days=dayList();
+  renderAxis(days); renderRows(days); renderList(); renderDash(); renderFileStat(); renderLegend();
+  // 初回のみ今日付近へスクロール
+  if(!scrolledToToday&&days.length&&!document.body.classList.contains("mode-list")){ const t=todayDate(); const i=dayDiff(t,days[0]);
+    if(i>3&&i<days.length){ $("#scroller").scrollLeft=i*DAY_W-120; } scrolledToToday=true; }
+}
+
+/* ===================== 操作: 展開・クリック ===================== */
+function onBoardClick(e){
+  if(e.target.closest("[data-seed]")){ seed(); return; }
+  if(e.target.closest("[data-addschool]")){ openSchoolModal(null); return; }
+  const ck=e.target.closest("[data-check]"); if(ck){ const [sid,tid]=ck.dataset.check.split(":"); const sc=STATE.schools.find(s=>s.id===sid); const t=sc&&sc.tasks.find(x=>x.id===tid); if(t){ t.done=!t.done; mutate(); if(t.done)toast("完了にしました ✓"); } return; }
+  const dck=e.target.closest("[data-dcheck]"); if(dck){ const t=(STATE.decisions||[]).find(x=>x.id===dck.dataset.dcheck); if(t){ t.done=!t.done; mutate(); } return; }
+  const exp=e.target.closest("[data-expand]"); if(exp){ const id=exp.dataset.expand; expanded.has(id)?expanded.delete(id):expanded.add(id); render(); return; }
+  const ed=e.target.closest("[data-edit]"); if(ed){ openSchoolModal(ed.dataset.edit); return; }
+  const ta=e.target.closest("[data-toggleactive]"); if(ta){ const s=STATE.schools.find(x=>x.id===ta.dataset.toggleactive); if(s){ s.active=(s.active===false); mutate(); } return; }
+  const up=e.target.closest("[data-up]"); if(up){ moveSchool(up.dataset.up,-1); return; }
+  const dn=e.target.closest("[data-down]"); if(dn){ moveSchool(dn.dataset.down,1); return; }
+  const tup=e.target.closest("[data-tup]"); if(tup){ const [sid,tid]=tup.dataset.tup.split(":"); moveTask(sid,tid,-1); return; }
+  const tdn=e.target.closest("[data-tdn]"); if(tdn){ const [sid,tid]=tdn.dataset.tdn.split(":"); moveTask(sid,tid,1); return; }
+  const at=e.target.closest("[data-addtask]"); if(at){ openSchoolModal(at.dataset.addtask,{addTask:true}); return; }
+  const edc=e.target.closest("[data-editdecisions]"); if(edc){ openDecisionsModal(); return; }
+  const dc=e.target.closest("[data-decision]"); if(dc){ openDecisionPopover(dc.dataset.decision,e); return; }
+  const item=e.target.closest("[data-item]"); if(item){ openPopover(item.dataset.item,e); return; }
+}
+$("#rows").addEventListener("click",onBoardClick);
+$("#listview").addEventListener("click",onBoardClick);
+function moveSchool(id,dir){ const a=STATE.schools; const i=a.findIndex(s=>s.id===id); const j=i+dir;
+  if(i<0||j<0||j>=a.length)return; [a[i],a[j]]=[a[j],a[i]]; a.forEach((s,k)=>s.order=k); mutate(); }
+function moveTask(sid,tid,dir){ const sc=STATE.schools.find(s=>s.id===sid); if(!sc)return; const a=sc.tasks;
+  const i=a.findIndex(t=>t.id===tid); const j=i+dir; if(i<0||j<0||j>=a.length)return; [a[i],a[j]]=[a[j],a[i]]; mutate(); }
+$("#dash").addEventListener("click",e=>{ const li=e.target.closest("[data-goto]"); if(!li)return;
+  const [sid,tid]=li.dataset.goto.split(":"); expanded.add(sid); render();
+  setTimeout(()=>openSchoolModal(sid),30);
+});
+
+/* ===================== 詳細ポップオーバー ===================== */
+let popItem=null;
+function placePop(pop,ev){
+  if(mqNarrow.matches){ pop.classList.add("sheet"); pop.style.left=""; pop.style.top=""; return; }
+  pop.classList.remove("sheet");
+  const ph=pop.offsetHeight||230;
+  const px=Math.min(ev.clientX,window.innerWidth-300), py=Math.min(ev.clientY+10,window.innerHeight-ph-8);
+  pop.style.left=Math.max(8,px)+"px"; pop.style.top=Math.max(8,py)+"px";
+}
+function openPopover(ref,ev){
+  const [sid,tid]=ref.split(":"); const sc=STATE.schools.find(s=>s.id===sid); if(!sc)return;
+  const t=sc.tasks.find(x=>x.id===tid); if(!t)return; popItem={sid,tid};
+  const pop=$("#pop");
+  const tl=taskTimeLabel(t);
+  let dateLine;
+  if(t.mode==="period") dateLine=`<div class="kv"><span class="k">期間</span><span>${hasDate(t)?rangeFullText(t):"未設定"}</span></div>`;
+  else dateLine=`<div class="kv"><span class="k">期日</span><span>${hasDate(t)?fmtJ(t.date):"未設定"}${tl?` ${tl}`:""}</span></div>`;
+  const st=statusOf(t);
+  const stTxt={done:"✓ 完了",overdue:"⚠ 期限超過",soon:"⏰ 直近",normal:"予定",none:"未設定"}[st];
+  pop.innerHTML=`<h4><span class="catdot" style="width:10px;height:10px;border-radius:50%;background:${sc.color};display:inline-block"></span>${esc(t.label)}</h4>
+    <div class="sub">${esc(sc.name||"（名称未設定）")} ・ ${t.mode==="period"?"期間":"期日"} ・ ${stTxt}</div>
+    ${dateLine}
+    ${t.note?`<div class="note">${esc(t.note)}</div>`:""}
+    <div class="actions">
+      <button class="btn donebtn ${t.done?"":"primary"}" id="pop_done">${t.done?"未完了に戻す":"完了にする ✓"}</button>
+      <button class="btn" id="pop_edit">編集</button>
+    </div>`;
+  pop.classList.add("open"); placePop(pop,ev);
+  $("#pop_done").onclick=()=>{ t.done=!t.done; mutate(); pop.classList.remove("open"); };
+  $("#pop_edit").onclick=()=>{ pop.classList.remove("open"); openSchoolModal(sid); };
+}
+document.addEventListener("click",e=>{ const pop=$("#pop"); if(pop.classList.contains("open")&&!pop.contains(e.target)&&!e.target.closest("[data-item]")&&!e.target.closest("[data-decision]"))pop.classList.remove("open"); });
+
+/* ===================== 学校モーダル ===================== */
+let editingId=null;
+function buildSwatches(sel){
+  const w=$("#f_swatches"); w.innerHTML="";
+  PALETTE.forEach(c=>{ const d=document.createElement("div"); d.className="sw"+(c===sel?" sel":""); d.style.background=c; d.dataset.c=c;
+    d.onclick=()=>{ $$("#f_swatches .sw").forEach(x=>x.classList.remove("sel")); d.classList.add("sel"); }; w.appendChild(d); });
+}
+function timeSelectHtml(f,val){
+  const [h,m]=(val||"").split(":");
+  let ho='<option value="">時</option>'; for(let i=0;i<24;i++){const v=pad(i); ho+=`<option value="${v}"${v===h?" selected":""}>${v}</option>`;}
+  let mo='<option value="">分</option>'; for(let i=0;i<60;i++){const v=pad(i); mo+=`<option value="${v}"${v===m?" selected":""}>${v}</option>`;}
+  return `<span class="timesel" data-tf="${f}"><select class="th">${ho}</select><span class="tcolon">:</span><select class="tm">${mo}</select></span>`;
+}
+function taskEditHtml(t,i,ph){
+  const modeOpts=`<option value="period"${t.mode==="period"?" selected":""}>期間</option><option value="deadline"${t.mode==="deadline"?" selected":""}>期日</option>`;
+  let timeOpts=`<option value="none"${t.timeMode==="none"?" selected":""}>時刻なし</option><option value="single"${t.timeMode==="single"?" selected":""}>時刻あり</option>`;
+  if(t.mode==="period")timeOpts+=`<option value="dual"${t.timeMode==="dual"?" selected":""}>開始・終了に時刻</option>`;
+  return `<div class="taskedit" data-tid="${t.id}">
+    <div class="te-head">
+      <span class="te-no">${i+1}</span>
+      <input class="input te-name" data-tf="label" value="${esc(t.label)}" placeholder="${esc(ph||"タスク名")}"/>
+      <select class="te-sel" data-tf="mode" title="種別">${modeOpts}</select>
+      <select class="te-sel" data-tf="timeMode" title="時刻">${timeOpts}</select>
+      <label class="te-done"><input type="checkbox" data-tf="done" ${t.done?"checked":""}/>完了</label>
+      <span class="te-ord"><button type="button" class="btn ghost" data-tup title="上へ">▲</button><button type="button" class="btn ghost" data-tdn title="下へ">▼</button></span>
+      <button type="button" class="btn ghost te-del" data-tdel title="削除">🗑</button>
+    </div>
+    <div class="te-body"><div class="te-daterow"></div>
+      <input class="input noteinput" data-tf="note" value="${esc(t.note)}" placeholder="メモ（任意）"/></div>
+  </div>`;
+}
+function renderTaskDateRow(wrap,t){
+  const row=wrap.querySelector(".te-daterow"); row.innerHTML="";
+  const tf=(f,val,lab)=>`<span class="lab">${lab}</span>${timeSelectHtml(f,val)}`;
+  if(t.mode==="period"){
+    let h=`<span class="te-pair"><span class="lab">開始</span><input type="date" data-tf="start" value="${t.start||""}"/>`;
+    if(t.timeMode==="dual")h+=tf("startTime",t.startTime,"時刻"); else if(t.timeMode==="single")h+=tf("time",t.time,"時刻");
+    h+=`</span><span class="te-pair"><span class="lab">終了</span><input type="date" data-tf="end" value="${t.end||""}"/>`;
+    if(t.timeMode==="dual")h+=tf("endTime",t.endTime,"時刻");
+    row.innerHTML=h+`</span>`;
+  } else {
+    let h=`<span class="te-pair"><span class="lab">期日</span><input type="date" data-tf="date" value="${t.date||""}"/>`;
+    if(t.timeMode!=="none")h+=tf("time",t.time,"時刻");
+    row.innerHTML=h+`</span>`;
+  }
+}
+function collectTasks(){
+  modalDraft.tasks.forEach(t=>{ const w=$(`#f_items .taskedit[data-tid="${t.id}"]`); if(!w)return;
+    w.querySelectorAll("[data-tf]").forEach(el=>{ const f=el.dataset.tf;
+      if(el.classList.contains("timesel")){ const h=el.querySelector(".th").value,m=el.querySelector(".tm").value; t[f]=h?(h+":"+(m||"00")):""; }
+      else if(f==="done")t.done=el.checked;
+      else t[f]=el.value;
+    });
+    if(t.mode==="deadline"&&t.timeMode==="dual")t.timeMode="single";
+  });
+}
+function renderTaskEditors(){
+  const wrap=$("#f_items"); wrap.innerHTML=modalDraft.tasks.map((t,i)=>taskEditHtml(t,i)).join("");
+  modalDraft.tasks.forEach(t=>{ const w=wrap.querySelector(`.taskedit[data-tid="${t.id}"]`); renderTaskDateRow(w,t); });
+}
+let modalDraft=null;
+function openSchoolModal(id,opts){
+  editingId=id||null;
+  modalDraft=id?JSON.parse(JSON.stringify(STATE.schools.find(s=>s.id===id))):blankSchool();
+  if(!Array.isArray(modalDraft.tasks))modalDraft.tasks=DEFAULT_TASKS.map(newTask);
+  $("#schoolModalTitle").childNodes[0].nodeValue=id?"学校を編集 ":"学校を追加 ";
+  $("#f_name").value=modalDraft.name||"";
+  $("#f_url").value=modalDraft.url||"";
+  const cf=$("#copyFromField");
+  if(!id&&STATE.schools.length){ cf.classList.remove("hide");
+    $("#copyFrom").innerHTML=`<option value="">— コピー元の学校を選択 —</option>`+STATE.schools.map(s=>`<option value="${s.id}">${esc(s.name||"（名称未設定）")}</option>`).join("");
+  } else { cf.classList.add("hide"); }
+  buildSwatches(modalDraft.color);
+  $$('#f_format input').forEach(r=>r.checked=(r.value===modalDraft.applicationFormat));
+  $("#f_report").checked=modalDraft.documents.report; $("#f_grade").checked=modalDraft.documents.gradeCopy; $("#f_self").checked=!!modalDraft.documents.selfReport;
+  renderTaskEditors();
+  $("#deleteSchool").classList.toggle("hide",!id);
+  $("#schoolOverlay").classList.add("open"); $("#schoolOverlay").scrollTop=0;
+  if(opts&&opts.addTask){ addTaskInModal(); } else { setTimeout(()=>$("#f_name").focus(),30); }
+}
+function addTaskInModal(){ collectTasks(); const t=newTask({label:""}); modalDraft.tasks.push(t); renderTaskEditors();
+  const w=$(`#f_items .taskedit[data-tid="${t.id}"]`); if(w){ w.scrollIntoView({block:"center"}); const nm=w.querySelector(".te-name"); if(nm)nm.focus(); } }
+// モーダル内タスク操作：並べ替え/削除
+$("#f_items").addEventListener("click",e=>{
+  const row=e.target.closest(".taskedit"); if(!row)return; const a=modalDraft.tasks; const tid=row.dataset.tid; const i=a.findIndex(x=>x.id===tid);
+  if(e.target.closest("[data-tup]")){ collectTasks(); if(i>0){[a[i],a[i-1]]=[a[i-1],a[i]];} renderTaskEditors(); return; }
+  if(e.target.closest("[data-tdn]")){ collectTasks(); if(i<a.length-1){[a[i],a[i+1]]=[a[i+1],a[i]];} renderTaskEditors(); return; }
+  if(e.target.closest("[data-tdel]")){ collectTasks(); const t=a[i]; if(confirm(`タスク「${t.label||"（無題）"}」を削除しますか？`)){ modalDraft.tasks=a.filter(x=>x.id!==tid); renderTaskEditors(); } return; }
+});
+// モーダル内タスク：種別/時刻の変更で入力欄を再描画
+$("#f_items").addEventListener("change",e=>{
+  const f=e.target.dataset?e.target.dataset.tf:null; if(f!=="mode"&&f!=="timeMode")return;
+  const row=e.target.closest(".taskedit"); if(!row)return; collectTasks();
+  const t=modalDraft.tasks.find(x=>x.id===row.dataset.tid); if(t.mode==="deadline"&&t.timeMode==="dual")t.timeMode="single";
+  renderTaskEditors();
+});
+function saveSchoolFromModal(){
+  collectTasks(); const sc=modalDraft;
+  sc.name=$("#f_name").value.trim();
+  sc.url=$("#f_url").value.trim();
+  sc.color=($("#f_swatches .sw.sel")||{}).dataset?.c||sc.color;
+  sc.applicationFormat=($$('#f_format input').find(r=>r.checked)||{}).value||"";
+  sc.documents.report=$("#f_report").checked; sc.documents.gradeCopy=$("#f_grade").checked; sc.documents.selfReport=$("#f_self").checked;
+  if(!sc.name){ toast("学校名を入力してください"); $("#f_name").focus(); return; }
+  if(editingId){ const i=STATE.schools.findIndex(s=>s.id===editingId); STATE.schools[i]=sc; }
+  else { sc.order=STATE.schools.length; STATE.schools.push(sc); expanded.add(sc.id); }
+  closeOverlays(); mutate();
+}
+$("#addTaskBtn").onclick=addTaskInModal;
+// 既存校からコピー
+function applyCopyFrom(srcId){
+  const src=STATE.schools.find(s=>s.id===srcId);
+  if(!src){ toast("コピー元の学校を選択してください"); return; }
+  modalDraft.tasks=src.tasks.map(t=>newTask(Object.assign({},t,{id:uid(),done:false})));
+  modalDraft.applicationFormat=src.applicationFormat;
+  modalDraft.documents={report:!!src.documents.report,gradeCopy:!!src.documents.gradeCopy,selfReport:!!src.documents.selfReport};
+  $$('#f_format input').forEach(r=>r.checked=(r.value===modalDraft.applicationFormat));
+  $("#f_report").checked=modalDraft.documents.report; $("#f_grade").checked=modalDraft.documents.gradeCopy; $("#f_self").checked=!!modalDraft.documents.selfReport;
+  renderTaskEditors();
+  toast(`「${src.name||"学校"}」の内容をコピーしました`);
+}
+$("#copyFromBtn").onclick=()=>applyCopyFrom($("#copyFrom").value);
+
+/* ===================== 判断（共通イベント） ===================== */
+let decisionsDraft=null;
+function renderDecisionEditors(){
+  const wrap=$("#d_items"); wrap.innerHTML=decisionsDraft.map((t,i)=>taskEditHtml(t,i,"判断内容（例：2/3の受験校を決定）")).join("");
+  decisionsDraft.forEach(t=>{ const w=wrap.querySelector(`.taskedit[data-tid="${t.id}"]`); renderTaskDateRow(w,t); });
+}
+function collectDecisions(){
+  decisionsDraft.forEach(t=>{ const w=$(`#d_items .taskedit[data-tid="${t.id}"]`); if(!w)return;
+    w.querySelectorAll("[data-tf]").forEach(el=>{ const f=el.dataset.tf;
+      if(el.classList.contains("timesel")){ const h=el.querySelector(".th").value,m=el.querySelector(".tm").value; t[f]=h?(h+":"+(m||"00")):""; }
+      else if(f==="done")t.done=el.checked;
+      else t[f]=el.value;
+    });
+    if(t.mode==="deadline"&&t.timeMode==="dual")t.timeMode="single";
+  });
+}
+function openDecisionsModal(){
+  decisionsDraft=(STATE.decisions||[]).map(t=>newTask(t));
+  renderDecisionEditors();
+  $("#decisionOverlay").classList.add("open"); $("#decisionOverlay").scrollTop=0;
+}
+function addDecisionInModal(){ collectDecisions(); const t=newTask({label:"",color:"#ef4444",mode:"deadline",timeMode:"single"}); decisionsDraft.push(t); renderDecisionEditors();
+  const w=$(`#d_items .taskedit[data-tid="${t.id}"]`); if(w){ w.scrollIntoView({block:"center"}); const nm=w.querySelector(".te-name"); if(nm)nm.focus(); } }
+$("#d_items").addEventListener("click",e=>{
+  const row=e.target.closest(".taskedit"); if(!row)return; const a=decisionsDraft; const tid=row.dataset.tid; const i=a.findIndex(x=>x.id===tid);
+  if(e.target.closest("[data-tup]")){ collectDecisions(); if(i>0){[a[i],a[i-1]]=[a[i-1],a[i]];} renderDecisionEditors(); return; }
+  if(e.target.closest("[data-tdn]")){ collectDecisions(); if(i<a.length-1){[a[i],a[i+1]]=[a[i+1],a[i]];} renderDecisionEditors(); return; }
+  if(e.target.closest("[data-tdel]")){ collectDecisions(); const t=a[i]; if(confirm(`判断「${t.label||"（無題）"}」を削除しますか？`)){ decisionsDraft=a.filter(x=>x.id!==tid); renderDecisionEditors(); } return; }
+});
+$("#d_items").addEventListener("change",e=>{
+  const f=e.target.dataset?e.target.dataset.tf:null; if(f!=="mode"&&f!=="timeMode")return;
+  const row=e.target.closest(".taskedit"); if(!row)return; collectDecisions();
+  const t=decisionsDraft.find(x=>x.id===row.dataset.tid); if(t.mode==="deadline"&&t.timeMode==="dual")t.timeMode="single";
+  renderDecisionEditors();
+});
+$("#addDecisionBtn").onclick=addDecisionInModal;
+$("#saveDecisions").onclick=()=>{ collectDecisions(); STATE.decisions=decisionsDraft.map(newTask); closeOverlays(); mutate(); };
+$("#decisionBtn").onclick=openDecisionsModal;
+function openDecisionPopover(id,ev){
+  const t=(STATE.decisions||[]).find(x=>x.id===id); if(!t)return;
+  const pop=$("#pop"); const tl=taskTimeLabel(t);
+  const dl=t.mode==="period"?`<div class="kv"><span class="k">期間</span><span>${hasDate(t)?rangeFullText(t):"未設定"}</span></div>`
+    :`<div class="kv"><span class="k">期日</span><span>${hasDate(t)?fmtJ(t.date):"未設定"}${tl?` ${tl}`:""}</span></div>`;
+  const st=statusOf(t); const stTxt={done:"✓ 完了",overdue:"⚠ 期限超過",soon:"⏰ 直近",normal:"予定",none:"未設定"}[st];
+  pop.innerHTML=`<h4><span class="decico" style="animation:none">⚠</span> ${esc(t.label||"（内容未入力）")}</h4>
+    <div class="sub">共通の判断 ・ ${t.mode==="period"?"期間":"期日"} ・ ${stTxt}</div>
+    ${dl}
+    ${t.note?`<div class="note">${esc(t.note)}</div>`:""}
+    <div class="actions">
+      <button class="btn donebtn ${t.done?"":"primary"}" id="pop_done">${t.done?"未完了に戻す":"完了にする ✓"}</button>
+      <button class="btn" id="pop_edit">編集</button>
+    </div>`;
+  pop.classList.add("open"); placePop(pop,ev);
+  $("#pop_done").onclick=()=>{ t.done=!t.done; mutate(); pop.classList.remove("open"); };
+  $("#pop_edit").onclick=()=>{ pop.classList.remove("open"); openDecisionsModal(); };
+}
+
+/* ===================== PDF出力（A3横・カレンダーのみ） ===================== */
+let _printPrev=null;
+// バーラベルがバー内に収まらない場合は右側に出す
+function layoutPrintLabels(){
+  $$('#rows .row.sub .bar').forEach(bar=>{ const lbl=bar.querySelector('.barlbl'); if(!lbl)return;
+    bar.classList.remove('lbl-outside');
+    if(lbl.scrollWidth > bar.clientWidth-6) bar.classList.add('lbl-outside');
+  });
+}
+function enterPrintLayout(){
+  _printPrev={expanded:new Set(expanded), theme:document.documentElement.getAttribute('data-theme'), scroll:$("#scroller").scrollLeft, dayW:DAY_W};
+  STATE.schools.forEach(s=>expanded.add(s.id));               // 全展開
+  document.documentElement.setAttribute('data-theme','light'); // 印刷は白背景
+  document.body.classList.add('printing'); document.body.classList.remove('mode-list');
+  // 横幅をA3横に合わせる（縦は複数ページ可）。等倍縮小ではなく列幅を調整
+  const n=(dayList().length)||1;
+  const leftwPx=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--leftw'),10)||288;
+  const availW=Math.round(400/25.4*96); // A3横のコンテンツ幅(余白10mm) ≈ 1512px @96dpi
+  DAY_W=Math.max(6, (availW-leftwPx)/n);
+  render();
+  layoutPrintLabels();
+}
+function exitPrintLayout(){
+  DAY_W=_printPrev.dayW;
+  document.body.classList.remove('printing'); applyView();
+  if(_printPrev.theme)document.documentElement.setAttribute('data-theme',_printPrev.theme); else document.documentElement.removeAttribute('data-theme');
+  expanded.clear(); _printPrev.expanded.forEach(id=>expanded.add(id));
+  render(); $("#scroller").scrollLeft=_printPrev.scroll;
+}
+function exportPDF(){
+  if(!STATE.schools.length){ toast("学校が登録されていません"); return; }
+  enterPrintLayout();
+  const done=()=>{ window.removeEventListener('afterprint',done); exitPrintLayout(); };
+  window.addEventListener('afterprint',done);
+  setTimeout(()=>{ window.print(); }, 120);
+}
+$("#printBtn").onclick=exportPDF;
+$("#saveSchool").onclick=saveSchoolFromModal;
+$("#deleteSchool").onclick=()=>{ if(!editingId)return; const sc=STATE.schools.find(s=>s.id===editingId);
+  if(confirm(`「${sc.name||"この学校"}」を削除しますか？`)){ STATE.schools=STATE.schools.filter(s=>s.id!==editingId); closeOverlays(); mutate(); } };
+
+/* ===================== 期間モーダル ===================== */
+$("#rangeBtn").onclick=()=>{ $("#r_start").value=STATE.meta.rangeStart; $("#r_end").value=STATE.meta.rangeEnd; $("#rangeOverlay").classList.add("open"); };
+$("#saveRange").onclick=()=>{ const s=$("#r_start").value,e=$("#r_end").value;
+  if(!s||!e||parseDate(e)<parseDate(s)){ toast("正しい期間を入力してください"); return; }
+  STATE.meta.rangeStart=s; STATE.meta.rangeEnd=e; scrolledToToday=false; closeOverlays(); mutate(); };
+
+/* ===================== 共通 ===================== */
+function closeOverlays(){ $$(".overlay").forEach(o=>o.classList.remove("open")); }
+$$("[data-close]").forEach(b=>b.onclick=closeOverlays);
+/* モーダル外クリックでは閉じない（入力中の誤操作防止）。閉じるのは✕/キャンセル/Escのみ */
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeOverlays(); $("#pop").classList.remove("open"); } });
+
+$("#addSchool").onclick=()=>openSchoolModal(null);
+$("#openFile").onclick=async()=>{ if(!fileHandle&&!await idbGet("dataFile")){ /* first time: choose open or new */ } openFile(); };
+$("#saveFile").onclick=async()=>{ if(!fileHandle){ await connectNewFile(); } else { await writeFile(false); } };
+$("#reloadFile").onclick=reloadFile;
+$("#exportJson").onclick=exportJson;
+$("#importJson").onclick=importJson;
+
+$("#editorName").addEventListener("change",()=>{ localStorage.setItem(LS_EDITOR,$("#editorName").value.trim()); });
+
+/* Googleドライブ：ボタン・自動同期のきっかけ */
+$("#driveBtn").onclick=openDriveModal;
+$("#driveMini").onclick=openDriveModal;
+$("#fileStat").addEventListener("click",e=>{ if(e.target.closest("[data-drive]"))openDriveModal(); });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&driveEnabled&&DRV.connected){ if(!driveEnsureAuth())driveSync("focus"); } });
+window.addEventListener("online",()=>{ if(driveEnabled&&DRV.connected)driveSync("online"); });
+setInterval(()=>{ if(document.visibilityState==="visible"&&driveEnabled&&DRV.connected)driveSync("poll"); },3*60*1000);
+
+/* 表示切替・メニュー（スマホ） */
+$("#viewToggle").addEventListener("click",e=>{ const b=e.target.closest("[data-view]"); if(b){ $("header").classList.remove("menuopen"); setView(b.dataset.view); } });
+mqNarrow.addEventListener("change",()=>{ applyView(); render(); });
+$("#menuBtn").onclick=()=>{ $("header").classList.toggle("menuopen"); };
+$(".toolbar").addEventListener("click",e=>{ if(e.target.closest("button")&&mqNarrow.matches)$("header").classList.remove("menuopen"); });
+$("#dashSum").onclick=()=>{ $("header").classList.toggle("dashopen"); renderDash(); };
+
+$("#demoReset").onclick=()=>{ if(!confirm("デモデータを最初の状態に戻しますか？\n（このブラウザでの変更は消えます）"))return;
+  STATE=sanitize(demoState()); expanded.clear(); saveLocal(); render(); toast("デモデータに戻しました"); };
+
+/* theme */
+function applyTheme(t){ if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t); else document.documentElement.removeAttribute("data-theme"); }
+$("#themeBtn").onclick=()=>{ const cur=localStorage.getItem(LS_THEME)||"auto";
+  const next=cur==="auto"?"light":cur==="light"?"dark":"auto"; localStorage.setItem(LS_THEME,next); applyTheme(next); toast("テーマ："+({auto:"自動",light:"ライト",dark:"ダーク"}[next])); };
+
+/* サンプル */
+function seed(){
+  const setT=(sc,label,v)=>{ const t=sc.tasks.find(x=>x.label===label); if(t)Object.assign(t,v); };
+  const mk=(name,color,fmt,examDay,resultDay)=>{ const sc=blankSchool(); sc.name=name; sc.color=color; sc.applicationFormat=fmt;
+    sc.documents={report:true,gradeCopy:fmt!=="internet"};
+    setT(sc,"出願情報確認",{start:"2026-12-10",end:"2026-12-20"});
+    setT(sc,"出願手続き",{start:"2027-01-10",end:"2027-01-25",startTime:"09:00",endTime:"15:00"});
+    setT(sc,"必要書類依頼",{date:"2026-12-15"});
+    setT(sc,"必要書類提出",{date:"2027-01-20"});
+    setT(sc,"受験料支払い",{start:"2027-01-10",end:"2027-01-24"});
+    setT(sc,"受験",{start:examDay,end:examDay,startTime:"08:30",endTime:"12:30"});
+    setT(sc,"合格発表",{date:resultDay,time:"22:00"});
+    setT(sc,"入学書類受け取り",{start:resultDay,end:"2027-02-04",startTime:"13:00",endTime:"16:00"});
+    setT(sc,"入学手続き",{start:resultDay,end:"2027-02-05",startTime:"09:00",endTime:"15:00"});
+    setT(sc,"納付金振り込み",{date:"2027-02-05",time:"15:00"});
+    return sc; };
+  STATE.schools=[
+    mk("第一志望中（第1回）",PALETTE[0],"internet","2027-02-01","2027-02-01"),
+    mk("併願校A（午後入試）",PALETTE[3],"window","2027-02-01","2027-02-02"),
+    mk("おさえ校B",PALETTE[1],"mail","2027-01-20","2027-01-21"),
+  ];
+  STATE.schools.forEach(s=>expanded.add(s.id)); mutate(); toast("サンプルを入れました");
+}
+
+/* ===================== Google Drive 同期 ===================== */
+// Google Cloud で発行した「ウェブアプリケーション」のクライアントID。空のままなら同期機能は表示されない。
+const GOOGLE_CLIENT_ID=""; // デモ版では同期しない
+const DRIVE_SCOPE="https://www.googleapis.com/auth/drive.file"; // このアプリが作成したファイルにだけアクセス
+const DRIVE_FILE_NAME="juken-tracker-data.json";
+const LS_DRIVE="juken_demo_drive", LS_DRIVE_TOKEN="juken_demo_drive_token";
+const DAPI="https://www.googleapis.com/drive/v3/files", DUP="https://www.googleapis.com/upload/drive/v3/files";
+const driveEnabled=!!GOOGLE_CLIENT_ID && location.protocol==="https:";
+let DRV=Object.assign({connected:false,fileId:"",version:"",dirty:false,lastSync:""},(()=>{ try{ return JSON.parse(localStorage.getItem(LS_DRIVE)||"{}"); }catch(e){ return {}; } })());
+let driveStatus="idle";   // idle | syncing | ok | offline | auth | error
+let driveTimer=null, driveBusy=false, editSeq=0;
+class DriveAuthError extends Error{}
+
+function driveSaveCfg(){ try{ localStorage.setItem(LS_DRIVE,JSON.stringify(DRV)); }catch(e){} }
+function driveRedirectUri(){ return location.origin+location.pathname.replace(/index\.html$/,""); }
+function driveToken(){ try{ const t=JSON.parse(localStorage.getItem(LS_DRIVE_TOKEN)||"null"); if(t&&t.exp>Date.now()+60000)return t.token; }catch(e){} return null; }
+function overlayOpen(){ return !!document.querySelector(".overlay.open"); }
+function silentTriedRecently(){ return Date.now()-parseInt(sessionStorage.getItem("juken_oauth_silent_at")||"0",10)<10*60*1000; }
+
+/* Googleのログイン画面へ移動（ポップアップを使わない方式：iPhoneのホーム画面アプリでも動く） */
+function driveAuthRedirect(silent){
+  const st=uid(); sessionStorage.setItem("juken_oauth_state",st);
+  if(silent)sessionStorage.setItem("juken_oauth_silent_at",String(Date.now()));
+  const p=new URLSearchParams({client_id:GOOGLE_CLIENT_ID,redirect_uri:driveRedirectUri(),response_type:"token",
+    scope:DRIVE_SCOPE,include_granted_scopes:"true",state:st});
+  if(silent)p.set("prompt","none");
+  location.href="https://accounts.google.com/o/oauth2/v2/auth?"+p.toString();
+}
+/* ログイン画面から戻ってきたときのURL(#access_token=...)を処理 */
+function driveHandleRedirect(){
+  if(!location.hash||location.hash.length<2)return;
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(!h.has("access_token")&&!h.has("error"))return;
+  history.replaceState(null,"",location.pathname+location.search); // トークンをURLから消す
+  const st=sessionStorage.getItem("juken_oauth_state"); sessionStorage.removeItem("juken_oauth_state");
+  if(!st||h.get("state")!==st){ toast("Googleからの応答を確認できませんでした"); return; }
+  if(h.has("error")){
+    driveStatus="auth";
+    if(!/^(interaction|login|consent)_required$/.test(h.get("error")))toast("Googleドライブへの接続がキャンセルされました");
+    return;
+  }
+  try{ localStorage.setItem(LS_DRIVE_TOKEN,JSON.stringify({token:h.get("access_token"),exp:Date.now()+parseInt(h.get("expires_in")||"3600",10)*1000})); }catch(e){}
+  if(!DRV.connected){ DRV.connected=true; driveSaveCfg(); }
+}
+
+async function gfetch(url,opt){
+  opt=opt||{}; const tok=driveToken(); if(!tok)throw new DriveAuthError("no token");
+  opt.headers=Object.assign({},opt.headers,{Authorization:"Bearer "+tok});
+  const r=await fetch(url,opt);
+  if(r.status===401){ localStorage.removeItem(LS_DRIVE_TOKEN); throw new DriveAuthError("401"); }
+  if(!r.ok){ const e=new Error("HTTP "+r.status); e.status=r.status; throw e; }
+  return r;
+}
+async function driveMeta(id){ return (await gfetch(`${DAPI}/${id}?fields=id,name,version,modifiedTime,trashed`)).json(); }
+async function driveDownload(id){ return sanitize(JSON.parse(await (await gfetch(`${DAPI}/${id}?alt=media`)).text())); }
+async function driveFind(){
+  const q=encodeURIComponent(`name='${DRIVE_FILE_NAME}' and trashed=false`);
+  const j=await (await gfetch(`${DAPI}?q=${q}&spaces=drive&orderBy=${encodeURIComponent("modifiedTime desc")}&fields=${encodeURIComponent("files(id,name,version,modifiedTime)")}`)).json();
+  return (j.files&&j.files[0])||null;
+}
+async function driveCreate(){
+  const b="juken"+uid(), meta={name:DRIVE_FILE_NAME,mimeType:"application/json"};
+  const body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(STATE,null,2)}\r\n--${b}--`;
+  return (await gfetch(`${DUP}?uploadType=multipart&fields=id,version,modifiedTime`,{method:"POST",headers:{"Content-Type":`multipart/related; boundary=${b}`},body})).json();
+}
+/* この端末の内容をドライブへ保存（保存中に編集された場合は「同期待ち」のまま残す） */
+async function drivePush(){
+  const seq=editSeq;
+  const r=await (await gfetch(`${DUP}/${DRV.fileId}?uploadType=media&fields=id,version,modifiedTime`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(STATE,null,2)})).json();
+  DRV.version=String(r.version); if(seq===editSeq)DRV.dirty=false; DRV.lastSync=nowISO(); driveSaveCfg();
+}
+function driveApplyRemote(data,meta){
+  STATE=data; saveLocal(); DRV.version=String(meta.version); DRV.dirty=false; DRV.lastSync=nowISO(); driveSaveCfg(); render();
+}
+
+async function driveSync(reason){
+  if(!driveEnabled||!DRV.connected||driveBusy)return;
+  if(reason!=="manual"&&overlayOpen()){ driveSchedule(5000); return; } // 編集画面を開いている間は待つ
+  if(!navigator.onLine){ driveStatus="offline"; renderFileStat(); return; }
+  if(!driveToken()){ driveStatus="auth"; renderFileStat(); return; }
+  driveBusy=true; driveStatus="syncing"; renderFileStat();
+  try{
+    let meta=null;
+    if(DRV.fileId){
+      try{ meta=await driveMeta(DRV.fileId); }catch(e){ if(e.status!==404)throw e; }
+      if(!meta||meta.trashed){ DRV.fileId=""; DRV.version=""; driveSaveCfg(); meta=null; }
+    }
+    if(!DRV.fileId){
+      const f=await driveFind();
+      if(f){
+        const remote=await driveDownload(f.id); DRV.fileId=f.id; driveSaveCfg();
+        const localHas=STATE.schools.length>0||(STATE.decisions||[]).length>0;
+        const same=JSON.stringify(remote.schools)===JSON.stringify(STATE.schools)&&JSON.stringify(remote.decisions)===JSON.stringify(STATE.decisions);
+        if(localHas&&!same&&!confirm("Googleドライブに保存済みのデータがあります。\n\n［OK］ドライブのデータを読み込む（この端末の内容は置き換え）\n［キャンセル］この端末の内容でドライブを上書き")){
+          await drivePush(); toast("この端末の内容をドライブに保存しました");
+        } else { driveApplyRemote(remote,f); toast("ドライブからデータを読み込みました"); }
+      } else {
+        const seq=editSeq; const r=await driveCreate();
+        DRV.fileId=r.id; DRV.version=String(r.version); if(seq===editSeq)DRV.dirty=false; DRV.lastSync=nowISO(); driveSaveCfg();
+        toast("ドライブに保存ファイルを作成しました");
+      }
+    } else {
+      const remoteChanged=String(meta.version)!==DRV.version;
+      if(remoteChanged&&DRV.dirty){
+        if(confirm("この端末とドライブの両方に変更があります（別の端末でも編集された可能性があります）。\n\n［OK］ドライブの内容を読み込む（この端末の変更は破棄）\n［キャンセル］この端末の内容でドライブを上書き")){
+          driveApplyRemote(await driveDownload(DRV.fileId),meta); toast("ドライブの内容を読み込みました");
+        } else { await drivePush(); toast("この端末の内容でドライブを上書きしました"); }
+      } else if(remoteChanged){
+        driveApplyRemote(await driveDownload(DRV.fileId),meta);
+        if(reason!=="init")toast("ドライブから最新の内容を読み込みました");
+      } else if(DRV.dirty){
+        await drivePush();
+      } else { DRV.lastSync=nowISO(); driveSaveCfg(); }
+    }
+    driveStatus="ok";
+  }catch(e){
+    if(e instanceof DriveAuthError)driveStatus="auth";
+    else if(!navigator.onLine||e instanceof TypeError)driveStatus="offline";
+    else driveStatus="error";
+    if(reason==="manual")toast(driveStatus==="auth"?"Googleへの再接続が必要です":driveStatus==="offline"?"オフラインのため同期できません":"同期に失敗しました");
+  }finally{
+    driveBusy=false; renderFileStat();
+    if(DRV.dirty&&driveStatus==="ok")driveSchedule(1500);
+    if($("#driveOverlay").classList.contains("open"))renderDriveModal();
+  }
+}
+function driveSchedule(ms){ clearTimeout(driveTimer); driveTimer=setTimeout(()=>driveSync("auto"),ms); }
+/* 編集のたびに呼ばれる：少し待ってからドライブへ保存 */
+function driveMarkDirty(){ if(!driveEnabled||!DRV.connected)return; editSeq++; DRV.dirty=true; driveSaveCfg(); driveSchedule(2000); }
+/* トークン切れ：画面を開き直したときなどに自動で再ログイン（Googleにログイン済みなら一瞬で戻る） */
+function driveEnsureAuth(){
+  if(!driveEnabled||!DRV.connected||driveToken()||!navigator.onLine||overlayOpen()||silentTriedRecently())return false;
+  driveAuthRedirect(true); return true;
+}
+function driveStatusInfo(){
+  if(!DRV.connected)return null;
+  if(driveStatus==="syncing")return {cls:"sync",txt:"同期中…"};
+  if(driveStatus==="auth")return {cls:"bad",txt:"再接続が必要"};
+  if(driveStatus==="offline")return {cls:"warn",txt:DRV.dirty?"オフライン（未同期の変更あり）":"オフライン"};
+  if(driveStatus==="error")return {cls:"bad",txt:"同期エラー"};
+  if(DRV.dirty)return {cls:"warn",txt:"同期待ち"};
+  return {cls:"ok",txt:DRV.lastSync?"同期済み "+fmtStamp(DRV.lastSync):"接続済み"};
+}
+function renderDriveModal(){
+  const b=$("#driveBody"), si=driveStatusInfo();
+  if(!DRV.connected){
+    b.innerHTML=`<p style="margin:0 0 10px">Googleドライブにデータを保存して、Windows・Mac・iPhone・iPad で自動的に同じ内容を使えるようにします。</p>
+      <ul style="margin:0 0 12px;padding-left:20px;font-size:13px;color:var(--muted)">
+        <li>ドライブに「${DRIVE_FILE_NAME}」というファイルを1つ作り、そこに保存します</li>
+        <li>このアプリが作成したファイル以外にはアクセスしません</li>
+        <li>編集すると数秒後に自動保存、アプリを開いたときに自動で最新を読み込みます</li>
+        <li>各端末で最初に1回だけ、この「接続」を行ってください</li></ul>
+      <button class="btn primary" id="driveConnect" style="width:100%;justify-content:center;min-height:44px">Googleドライブに接続</button>`;
+    $("#driveConnect").onclick=()=>{ sessionStorage.removeItem("juken_oauth_silent_at"); driveAuthRedirect(false); };
+    return;
+  }
+  b.innerHTML=`<div class="kvl"><span>状態</span><b><span class="dstat ${si.cls}">● ${esc(si.txt)}</span></b></div>
+    <div class="kvl"><span>最終同期</span><b>${DRV.lastSync?fmtStamp(DRV.lastSync):"—"}</b></div>
+    <div class="kvl"><span>保存先</span><b>${DRV.fileId?`<a href="https://drive.google.com/file/d/${encodeURIComponent(DRV.fileId)}/view" target="_blank" rel="noopener">${DRIVE_FILE_NAME}</a>`:"（未作成）"}</b></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      ${driveStatus==="auth"||!driveToken()?`<button class="btn primary" id="driveReauth">Googleに再接続</button>`:`<button class="btn primary" id="driveNow">今すぐ同期</button>`}
+      <button class="btn del" id="driveDisconnect" style="margin-left:auto">この端末の接続を解除</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:12px 0 0">同じ時間に2台で編集した場合は、上書きする前に確認が表示されます（自動での統合はしません）。</p>`;
+  const nb=$("#driveNow"); if(nb)nb.onclick=()=>driveSync("manual");
+  const rb=$("#driveReauth"); if(rb)rb.onclick=()=>{ sessionStorage.removeItem("juken_oauth_silent_at"); driveAuthRedirect(false); };
+  $("#driveDisconnect").onclick=()=>{
+    if(!confirm("この端末とGoogleドライブの接続を解除しますか？\n（ドライブ上のファイルとこの端末のデータは消えません）"))return;
+    const tok=driveToken(); if(tok)fetch("https://oauth2.googleapis.com/revoke?token="+encodeURIComponent(tok),{method:"POST"}).catch(()=>{});
+    localStorage.removeItem(LS_DRIVE_TOKEN); DRV={connected:false,fileId:"",version:"",dirty:false,lastSync:""}; driveSaveCfg(); driveStatus="idle";
+    renderDriveModal(); render(); toast("接続を解除しました");
+  };
+}
+function openDriveModal(){ renderDriveModal(); $("#driveOverlay").classList.add("open"); }
+
+/* ===================== デモデータ（開いた日に合わせて年をずらす。月日は変えない） ===================== */
+const DEMO_ANCHOR="2026-12-17";
+const DEMO_DATA={"meta":{"version":1,"rangeStart":"2026-12-01","rangeEnd":"2027-02-28","lastModified":"2026-12-17T09:00+09:00","lastModifiedBy":"デモ"},"schools":[{"id":"demohbrpoig8f","name":"みどり台女子（特別選抜）","color":"#0ea5a4","order":0,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demo1cbfno6b9","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2026-12-01","end":"2027-01-07","date":"","time":"","startTime":"09:00","endTime":"18:00","done":false,"note":"受験料振り込み含む、前期の遅刻・早退・欠席日数"},{"id":"demom80o2rak1","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-01-10","date":"","time":"","startTime":"14:00","endTime":"17:00","done":false,"note":""},{"id":"demovrjnvgfyg","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-01-11","time":"16:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demowwqc38hyf","label":"入学手続き","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-01-11","end":"2027-02-04","date":"","time":"16:00","startTime":"16:00","endTime":"16:00","done":false,"note":""},{"id":"demo9sxmecosf","label":"納付金振り込み","color":"#3b82f6","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-04","time":"16:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demoogyr3xkxw","label":"入学ガイダンス","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"","endTime":"","done":false,"note":""}]},{"id":"demonrek8pk3y","name":"みどり台女子（特進①）","color":"#f59e0b","order":1,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":true,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demor9oudocuz","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2026-12-01","end":"2027-01-07","date":"","time":"","startTime":"09:00","endTime":"18:00","done":false,"note":"受験料振り込み含む、前期の遅刻・早退・欠席日数"},{"id":"demorenun5z3j","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-01-13","end":"2027-01-13","date":"","time":"","startTime":"08:40","endTime":"12:00","done":false,"note":""},{"id":"demoqip98q1zx","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-01-14","time":"14:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demooi65fdhjk","label":"入学手続き","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-01-14","end":"2027-02-04","date":"","time":"","startTime":"14:00","endTime":"16:00","done":false,"note":""},{"id":"demo1eyy37q9a","label":"納付金振り込み","color":"#3b82f6","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-04","time":"16:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demoh8rvhs1k3","label":"入学ガイダンス","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"","endTime":"","done":false,"note":""}]},{"id":"demoaq6l6gt6m","name":"あおば学園","color":"#4c6ef5","order":2,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":true,"selfReport":false},"tasks":[{"id":"demojxk87au5b","label":"必要書類依頼","color":"#0ea5a4","mode":"deadline","timeMode":"none","start":"","end":"","date":"2026-12-18","time":"","startTime":"","endTime":"","done":true,"note":""},{"id":"demohxtpdpff5","label":"出願手続き（予備登録）","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2026-12-20","end":"2027-01-16","date":"","time":"","startTime":"09:00","endTime":"16:00","done":false,"note":""},{"id":"demoe8ii49kq7","label":"受験料振り込み","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-01-16","date":"","time":"","startTime":"10:00","endTime":"16:00","done":false,"note":""},{"id":"demo1n8mtzx27","label":"必要書類提出","color":"#0ea5a4","mode":"deadline","timeMode":"none","start":"","end":"","date":"2027-01-18","time":"","startTime":"","endTime":"","done":false,"note":"必着、簡易書留（12月までの通知表のコピー、受験票控え）"},{"id":"demo2hpoevb9o","label":"受験料支払い","color":"#f59e0b","mode":"period","timeMode":"none","start":"2027-01-10","end":"2027-01-22","date":"","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demooaedoecve","label":"面接終了時刻通知","color":"#4c6ef5","mode":"deadline","timeMode":"none","start":"","end":"","date":"2027-01-18","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demo6pr5n8i4p","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-01","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demo40mgg1w10","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"08:00","startTime":"","endTime":"","done":false,"note":"親が発表時に確認、書類受け取り要否を判断"},{"id":"demo3dgdzvgpm","label":"入学書類受け取り","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-02","date":"","time":"","startTime":"09:00","endTime":"12:00","done":false,"note":""},{"id":"demom82i1lr3p","label":"入学手続き①","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-02","date":"2027-02-03","time":"13:00","startTime":"09:00","endTime":"12:00","done":false,"note":""},{"id":"demoe29gd8afp","label":"入学手続き②","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-03","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demok054nzdky","label":"納付金振り込み","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-03","date":"2027-02-03","time":"15:00","startTime":"08:00","endTime":"13:00","done":false,"note":""}]},{"id":"demoayq3s195j","name":"わかば女子（第1回）","color":"#6366f1","order":3,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":true},"tasks":[{"id":"demomsnd8dudd","label":"予備登録","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2026-12-20","end":"2027-01-10","date":"","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demo467kd6fle","label":"出願手続き","color":"#f59e0b","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-01-29","date":"","time":"","startTime":"00:00","endTime":"23:59","done":false,"note":"受験料振り込み含む"},{"id":"demoepzhpcf07","label":"自己申告書記入","color":"#4c6ef5","mode":"deadline","timeMode":"none","start":"","end":"","date":"2027-01-29","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demouqnupqzit","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-01","date":"","time":"","startTime":"08:10","endTime":"12:00","done":false,"note":""},{"id":"demo3uea3ge8n","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"11:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demo6qiwepxsk","label":"入学書類受け取り","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-03","date":"","time":"","startTime":"11:00","endTime":"16:00","done":false,"note":"入学辞退届兼入学金返還申請書を事務室で受け取る"},{"id":"demo28t7a9tgi","label":"納付金振り込み","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-03","date":"","time":"","startTime":"11:00","endTime":"16:00","done":false,"note":""},{"id":"demoqhg9jrsnv","label":"入学金返還申し込み","color":"#4c6ef5","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-08","time":"16:00","startTime":"","endTime":"","done":false,"note":"窓口提出"},{"id":"demonq65qdf1r","label":"入学説明会・入学関係書類提出","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"10:00","endTime":"12:00","done":false,"note":"誓約書、身分証明書兼通学証明書交付願、身元保証人届"}]},{"id":"democaviqk291","name":"ほしぞら学園（一般A）","color":"#10b981","order":4,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demo9ahej8cx9","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-02-01","date":"","time":"","startTime":"09:00","endTime":"07:00","done":false,"note":"振り込み含む"},{"id":"demoj1ictxcwn","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-01","date":"","time":"","startTime":"08:20","endTime":"12:10","done":false,"note":""},{"id":"demopgw90jpkl","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-01","time":"18:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demo0blv0prkg","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-04","date":"","time":"","startTime":"18:00","endTime":"12:00","done":false,"note":"学校維持整備費含む"},{"id":"demoyc4om3wto","label":"制服採寸","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demoobmzvrerw","label":"新入生オリエンテーション","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-20","end":"2027-02-20","date":"","time":"13:00","startTime":"13:00","endTime":"17:00","done":false,"note":""}]},{"id":"demo6z8vbhqlq","name":"ほしぞら学園（探究）","color":"#8b5cf6","order":5,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"democg1wu16hy","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-02-01","date":"","time":"","startTime":"09:00","endTime":"07:00","done":false,"note":"振り込み含む"},{"id":"demomqc1a78mx","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-01","date":"","time":"","startTime":"15:00","endTime":"16:15","done":false,"note":""},{"id":"demo1evuht6t0","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-01","time":"23:00","startTime":"","endTime":"","done":false,"note":"本人が2/2AM終了後確認"},{"id":"demouzs9im0yl","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-04","date":"","time":"","startTime":"","endTime":"12:00","done":false,"note":""},{"id":"demotz9atsn1u","label":"制服採寸","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demo322n64kfs","label":"新入生オリエンテーション","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-20","end":"2027-02-20","date":"","time":"13:00","startTime":"13:00","endTime":"17:00","done":false,"note":""}]},{"id":"demo6vfptomjb","name":"めいわ女子（第2回）","color":"#3b82f6","order":6,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"democp4e30my5","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-06","end":"2027-01-30","date":"","time":"","startTime":"09:00","endTime":"23:59","done":false,"note":"受験料振り込み含む"},{"id":"demozpjag1ol7","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-01","date":"","time":"","startTime":"15:00","endTime":"16:30","done":false,"note":""},{"id":"demo3d9ph3i37","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-01","time":"23:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demo9u26192k4","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-05","date":"","time":"","startTime":"23:00","endTime":"16:00","done":false,"note":""},{"id":"demo2qpr75pr2","label":"新入生保護者会","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2027-02-13","end":"2027-02-13","date":"","time":"","startTime":"","endTime":"","done":false,"note":"通知表コピー"}]},{"id":"demoesprvu8fi","name":"しらかば学園","color":"#ef4444","order":7,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demojoyjne00v","label":"予備登録","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2026-12-20","end":"2027-01-10","date":"","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demo830dn0yby","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-01-31","date":"","time":"","startTime":"10:00","endTime":"23:59","done":false,"note":"受験料振り込み含む"},{"id":"demo4awty088o","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-02","date":"","time":"","startTime":"07:30","endTime":"11:20","done":false,"note":""},{"id":"demo5or15byvz","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"20:00","startTime":"","endTime":"","done":false,"note":"親が発表時間に確認"},{"id":"demok3i8bzbf1","label":"納付金振り込み","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-04","date":"2026-12-02","time":"","startTime":"20:00","endTime":"14:00","done":false,"note":""},{"id":"demoi3ldqyun3","label":"入学手続き・制服採寸①","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-03","date":"","time":"","startTime":"10:00","endTime":"15:00","done":false,"note":""},{"id":"demouvyr0qf4b","label":"入学手続き・制服採寸②","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-04","end":"2027-02-04","date":"","time":"","startTime":"10:00","endTime":"15:00","done":false,"note":""},{"id":"demo8dwoecbpm","label":"新入生保護者説明会","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-13","end":"2027-02-13","date":"","time":"","startTime":"10:00","endTime":"11:30","done":false,"note":""}]},{"id":"demobjpi4hn3q","name":"めいわ女子（第3回）","color":"#10b981","order":8,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":true,"selfReport":false},"tasks":[{"id":"demoxkhktgbty","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-06","end":"2027-02-02","date":"","time":"","startTime":"09:00","endTime":"10:00","done":false,"note":"受験料振り込み含む"},{"id":"demozmepgthcw","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-02","date":"","time":"","startTime":"14:40","endTime":"16:55","done":false,"note":""},{"id":"demo81xe6va05","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"23:00","startTime":"","endTime":"","done":false,"note":"親が発表時に確認→2/3AMの受験校判断"},{"id":"demog1x3j1l7r","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-05","date":"","time":"","startTime":"23:00","endTime":"16:00","done":false,"note":""},{"id":"demo8431rupfr","label":"新入生保護者会","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2027-02-13","end":"2027-02-13","date":"","time":"","startTime":"","endTime":"","done":false,"note":"通知表コピー"}]},{"id":"demo2p3yvb5ul","name":"ほしぞら学園（一般B）","color":"#0ea5a4","order":9,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demo5nwqvrr9a","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-02-02","date":"","time":"","startTime":"09:00","endTime":"07:00","done":false,"note":"振り込み含む"},{"id":"demo7mfp059p4","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-02","date":"","time":"","startTime":"15:00","endTime":"17:20","done":false,"note":""},{"id":"demo52bfsozpt","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"23:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demox497w19vw","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-04","date":"","time":"","startTime":"23:00","endTime":"12:00","done":false,"note":"学校維持整備費含む"},{"id":"demo3rtqohmuh","label":"制服採寸","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demo8lmn4r7sg","label":"新入生オリエンテーション","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-20","end":"2027-02-20","date":"","time":"13:00","startTime":"13:00","endTime":"17:00","done":false,"note":""}]},{"id":"demomsoxlta8i","name":"わかば女子（第2回）","color":"#14b8a6","order":10,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":true},"tasks":[{"id":"demorcd9si5ga","label":"事前面談","color":"#4c6ef5","mode":"deadline","timeMode":"single","start":"","end":"","date":"2026-12-05","time":"15:00","startTime":"","endTime":"","done":true,"note":"通知表コピー、写真"},{"id":"demos442vldq4","label":"予備登録","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2026-12-20","end":"2027-01-10","date":"","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demohez5edjjt","label":"出願手続き","color":"#f59e0b","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-02-02","date":"","time":"","startTime":"00:00","endTime":"23:59","done":false,"note":"受験料振り込み含む"},{"id":"demofph90o7y2","label":"自己申告書記入","color":"#4c6ef5","mode":"deadline","timeMode":"none","start":"","end":"","date":"2027-01-29","time":"","startTime":"","endTime":"","done":false,"note":"事前面談について記入（面談日時、担当者名）"},{"id":"demo2t1tdgnnq","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-03","date":"","time":"","startTime":"08:10","endTime":"12:00","done":false,"note":""},{"id":"demofkpl9eka0","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-04","time":"11:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demo24scoss3e","label":"入学書類受け取り","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-04","end":"2027-02-08","date":"","time":"","startTime":"11:00","endTime":"16:00","done":false,"note":"入学辞退届兼入学金返還申請書を事務室で受け取る"},{"id":"demooqm1h8ojr","label":"納付金振り込み","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-04","end":"2027-02-08","date":"","time":"","startTime":"11:00","endTime":"16:00","done":false,"note":""},{"id":"demojedkts2h3","label":"入学金返還申し込み","color":"#4c6ef5","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-08","time":"16:00","startTime":"","endTime":"","done":false,"note":"窓口提出"},{"id":"demotzr6852fc","label":"入学説明会・入学関係書類提出","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"10:00","endTime":"12:00","done":false,"note":"誓約書、身分証明書兼通学証明書交付願、身元保証人届"}]},{"id":"demo1uqbfobrc","name":"すいめい英和（B日程）","color":"#f97316","order":11,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":true,"selfReport":false},"tasks":[{"id":"demol472rl15f","label":"予備登録","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2026-12-20","end":"2027-01-10","date":"","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demo4w0vugkv0","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-01-25","date":"","time":"","startTime":"09:00","endTime":"23:59","done":false,"note":"受験料振り込み含む"},{"id":"demo5sz9c3fuq","label":"必要書類依頼","color":"#0ea5a4","mode":"deadline","timeMode":"none","start":"","end":"","date":"2026-12-18","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demouhz6a830d","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-03","date":"","time":"","startTime":"07:15","endTime":"14:00","done":false,"note":"面接あり"},{"id":"demom7x52dnr9","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-03","time":"22:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demois25hbpkt","label":"納付金振り込み","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-04","date":"","time":"","startTime":"22:00","endTime":"15:00","done":false,"note":""},{"id":"demo9a90foh3h","label":"必要書類提出","color":"#0ea5a4","mode":"deadline","timeMode":"none","start":"","end":"","date":"2027-02-11","time":"","startTime":"","endTime":"","done":false,"note":"通知書コピー、保証書"},{"id":"demoj5s6r044p","label":"制服採寸","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"09:30","endTime":"13:00","done":false,"note":""},{"id":"demo39jym6ier","label":"保護者会","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-18","end":"2027-02-18","date":"","time":"","startTime":"13:30","endTime":"15:00","done":false,"note":""}]},{"id":"demo0v6rast5j","name":"めいわ女子（第4回）","color":"#db2777","order":12,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":true,"selfReport":false},"tasks":[{"id":"demo284wv98y3","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-06","end":"2027-02-03","date":"","time":"","startTime":"09:00","endTime":"06:00","done":false,"note":"受験料振り込み含む"},{"id":"demoumpyo0cu4","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-03","date":"","time":"","startTime":"07:30","endTime":"11:55","done":false,"note":""},{"id":"demoyyj5ci6vg","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-03","time":"21:30","startTime":"","endTime":"","done":false,"note":""},{"id":"demo2g73aj0je","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-05","date":"","time":"","startTime":"21:30","endTime":"16:00","done":false,"note":""},{"id":"demo4qvzfv8yu","label":"新入生保護者会","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2027-02-13","end":"2027-02-13","date":"","time":"","startTime":"","endTime":"","done":false,"note":"通知表コピー"}]},{"id":"demo58cepsof1","name":"ほしぞら学園（一般C）","color":"#ec4899","order":13,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demogg2ktbcud","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-02-04","date":"","time":"","startTime":"09:00","endTime":"07:00","done":false,"note":"振り込み含む"},{"id":"demoswx1jp70l","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-04","end":"2027-02-04","date":"","time":"","startTime":"08:20","endTime":"12:10","done":false,"note":""},{"id":"demoklfyp5jo3","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-04","time":"18:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demoq3qa3s8ke","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-04","end":"2027-02-05","date":"","time":"","startTime":"18:00","endTime":"15:00","done":false,"note":"学校維持整備費含む"},{"id":"demo2wt1q3tmy","label":"制服採寸","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demo4gpywssbz","label":"新入生オリエンテーション","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-20","end":"2027-02-20","date":"","time":"13:00","startTime":"13:00","endTime":"17:00","done":false,"note":""}]}],"decisions":[{"id":"demorad5sowom","label":"2/3AM すいめい英和可能性判断","color":"#ef4444","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-01-25","time":"23:59","startTime":"","endTime":"","done":false,"note":""},{"id":"demoqigct2cxi","label":"2/1AM受験校決定","color":"#ef4444","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-01-29","time":"23:59","startTime":"","endTime":"","done":false,"note":"あおば or わかば or ほしぞら"},{"id":"demofsu0lmi8x","label":"2/1PM受験校判断","color":"#ef4444","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-01-30","time":"23:59","startTime":"","endTime":"","done":false,"note":"ほしぞら or めいわ（インプット：あおば面接時間）"},{"id":"demo76rkq4svh","label":"2/2PM受験校判断","color":"#ef4444","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-01","time":"23:00","startTime":"","endTime":"","done":false,"note":"めいわ or ほしぞら（インプット：2/1 AM/PM合否）"},{"id":"demo3ejoz9xfz","label":"2/3AM受験校判断","color":"#ef4444","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"23:59","startTime":"","endTime":"","done":false,"note":"わかば or すいめい英和 or めいわ、あおば〇→受けない、ほしぞら or しらかば〇→本人次第、めいわ〇→わかば、全×→めいわ女子"}]};
+function demoState(){
+  const d=JSON.parse(JSON.stringify(DEMO_DATA));
+  const end=parseDate(d.meta.rangeEnd), today=todayDate(); let n=0;
+  while(new Date(end.getFullYear()+n,end.getMonth(),end.getDate())<today)n++; // 期間が過ぎていたら翌シーズンへ
+  const mv=s=>{ const x=parseDate(s); return x?fmtISO(new Date(x.getFullYear()+n,x.getMonth(),x.getDate())):s; };
+  d.meta.rangeStart=mv(d.meta.rangeStart); d.meta.rangeEnd=mv(d.meta.rangeEnd);
+  const fix=t=>{ t.start=mv(t.start); t.end=mv(t.end); t.date=mv(t.date); };
+  d.schools.forEach(s=>s.tasks.forEach(fix)); (d.decisions||[]).forEach(fix);
+  d.meta.lastModified=nowISO();
+  return d;
+}
+
+/* ===================== 起動 ===================== */
+(async function init(){
+  applyTheme(localStorage.getItem(LS_THEME)||"auto");
+  $("#editorName").value=localStorage.getItem(LS_EDITOR)||"";
+  const _saved=loadLocal(); STATE=sanitize(_saved||demoState()); if(!_saved)saveLocal();
+  if(!supportsFS)$$(".fsonly").forEach(b=>b.classList.add("hide"));
+  if(!driveEnabled)$$(".driveonly").forEach(b=>b.classList.add("hide"));
+  if(driveEnabled)driveHandleRedirect();
+  if(IS_IOS)$("#fileInput").removeAttribute("accept"); // iOSでは.jsonが選択不可になる場合があるため
+  applyView();
+  await tryRelinkHandle();
+  render();
+  if(driveEnabled&&DRV.connected){ if(!driveEnsureAuth())driveSync("init"); }
+  if("serviceWorker" in navigator && location.protocol==="https:"){
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
