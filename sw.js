@@ -2,7 +2,7 @@
    - アプリ本体（同じサイト内のファイル）は「ネットワーク優先・失敗時はキャッシュ」
      → オンラインなら常に最新版、オフラインでも前回の版で起動できる
    - 外部サイト（Google など）への通信には一切手を出さない */
-const CACHE = "juken-demo-v1";
+const CACHE = "juken-demo-v8";
 const ASSETS = [
   "./",
   "./index.html",
@@ -37,7 +37,8 @@ self.addEventListener("fetch", (e) => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const res = await Promise.race([fetch(req), timeout(5000)]);
+      // cache:"no-cache"：ブラウザのキャッシュを使わず、毎回サーバーに更新を確認する（変更がなければ軽い確認だけで済む）
+      const res = await Promise.race([fetch(req, { cache: "no-cache" }), timeout(5000)]);
       if (res && res.ok) cache.put(req, res.clone());
       return res;
     } catch (err) {

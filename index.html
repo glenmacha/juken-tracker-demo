@@ -21,7 +21,7 @@
     --weekend:#f1f3f7; --sat:#eef4fb; --sun:#fdf1f1;
     --ok:#16a34a; --warn:#f59e0b; --danger:#ef4444;
     --shadow:0 6px 24px rgba(20,30,60,.12);
-    --leftw:288px; --dayw:34px; --axisday:40px; --axismon:24px;
+    --leftw:330px; --dayw:34px; --axisday:40px; --axismon:24px;
     /* category colors */
     --c-apply:#4c6ef5; --c-doc:#0ea5a4; --c-fee:#f59e0b; --c-exam:#8b5cf6; --c-result:#ec4899; --c-enroll:#3b82f6;
   }
@@ -65,7 +65,8 @@
   .btn.ghost:hover{background:var(--panel2); border-color:var(--line)}
 
   /* ---------- Header ---------- */
-  header{background:var(--panel); border-bottom:1px solid var(--line); padding:calc(10px + env(safe-area-inset-top)) 16px 10px; flex:0 0 auto}
+  /* 上部に固定・不透明のまま：iOS 26 のホーム画面アプリは、固定された不透明なバーが無いページの上部をぼかすため */
+  header{position:sticky; top:0; z-index:50; background-color:var(--panel); border-bottom:1px solid var(--line); padding:calc(10px + env(safe-area-inset-top)) 16px 10px; flex:0 0 auto}
   .toprow{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
   .brand{font-weight:800; font-size:16px; letter-spacing:.02em; display:flex; align-items:center; gap:8px}
   .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
@@ -138,6 +139,14 @@
   .row.schoolhdr .schoolname{flex:none; width:100%; overflow:hidden}
   .row.schoolhdr .schoolmeta{margin-left:20px; justify-content:flex-start; gap:5px; flex-wrap:nowrap}
   .row.schoolhdr .fmtbadge{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:70px}
+  /* ボタン類は縮めず折り返さない。幅が足りないときは出願形式バッジが先に縮む */
+  .row.schoolhdr .schoolmeta{min-width:0}
+  .row.schoolhdr .schoolmeta>*{flex:0 0 auto; white-space:nowrap}
+  .row.schoolhdr .schoolmeta>.fmtbadge{flex:0 1 auto; min-width:1.6em}
+  .actbtn{white-space:nowrap}
+  .row.schoolhdr .schoolmeta{margin-left:14px; gap:4px}
+  .row.schoolhdr .schoolmeta .btn.sm{padding:3px 6px}
+  .row.schoolhdr .schoolmeta .reorder .btn{padding:1px 4px}
   .ring{font-size:11px; color:var(--muted); white-space:nowrap}
   .fmtbadge{font-size:10px; padding:1px 6px; border-radius:999px; border:1px solid var(--line); color:var(--muted)}
   .examchip{flex:0 0 auto; font-size:11px; font-weight:700; white-space:nowrap; margin-left:4px; padding:1px 8px; border-radius:999px;
@@ -295,13 +304,39 @@
   body.printing .decisionrow{break-inside:avoid; page-break-inside:avoid}
   body.printing .axis, body.printing .corner, body.printing .leftcell{position:static !important}
   body.printing .schoolmeta .reorder, body.printing .schoolmeta .actbtn, body.printing .schoolmeta [data-edit],
-  body.printing .schoolmeta .guidelink, body.printing .caret, body.printing .subreorder, body.printing .addtaskrow{display:none !important}
+  body.printing .schoolmeta .guidelink, body.printing .schoolmeta [data-exams], body.printing .caret, body.printing .subreorder, body.printing .addtaskrow{display:none !important}
   body.printing .decisionrow .after{display:none !important}
   body.printing .row.sub .bar{overflow:visible}
   body.printing .row.sub .bar .barlbl{overflow:visible}
   body.printing .row.sub .bar.lbl-outside .barlbl{position:absolute; left:100%; margin-left:4px; color:var(--ink); white-space:nowrap}
   body.printing .decel .decico{animation:none}
   @media print{ body{margin:0} }
+
+  /* ---------- 過去問 ---------- */
+  .emut{color:var(--muted); font-size:12px}
+  .eok{color:var(--ok)} .eng{color:var(--danger)}
+  .ediff{font-size:11px; font-weight:700} .ediff.ok{color:var(--ok)} .ediff.ng{color:var(--danger)}
+  .ecard{border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:10px; background:var(--panel2)}
+  .ecard-head{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+  .eyear{width:110px; font-weight:700}
+  .egrid{display:grid; grid-template-columns:3.6em repeat(5,minmax(0,1fr)); gap:5px 6px; align-items:center; margin-bottom:8px}
+  .egrid .eh{font-size:11px; color:var(--muted); text-align:center; font-weight:600}
+  .egrid .el{font-size:11px; color:var(--muted); font-weight:600}
+  .egrid .enum{padding:6px 4px; text-align:center; min-width:0}
+  .egrid .etot{text-align:center; font-weight:800; font-size:15px}
+  .egrid .ed{text-align:center; min-height:1em}
+  .lv-exams{border-top:1px solid var(--line); padding:10px 12px 12px 16px}
+  .lv-exhead{display:flex; align-items:center; gap:8px; margin-bottom:6px}
+  .etblwrap{overflow-x:auto}
+  .etbl{border-collapse:collapse; width:100%; font-size:13px}
+  .etbl th,.etbl td{padding:4px 3px; text-align:center; border-bottom:1px solid var(--line); white-space:nowrap}
+  .etbl tr:first-child th{font-size:11px; color:var(--muted); font-weight:600}
+  .etbl td small{color:var(--muted); font-size:10px; margin-left:1px}
+  .elegend{font-size:11px; color:var(--muted); margin-top:4px}
+  .ecoms{list-style:none; margin:8px 0 0; padding:0; font-size:12px}
+  .ecoms li{padding:2px 0} .ecoms b{color:var(--muted); margin-right:4px}
+  .enote{margin-top:8px; font-size:13px} .enote>span{display:block; font-size:11px; color:var(--muted); font-weight:700}
+  .enote>div{white-space:pre-wrap; overflow-wrap:anywhere}
 
   /* ---------- Googleドライブ同期 ---------- */
   .dstat{font-weight:700}
@@ -333,6 +368,8 @@
   .viewtoggle button{border:0; background:var(--panel); color:var(--muted); padding:6px 11px; font-size:12px; font-weight:600}
   .viewtoggle button.on{background:var(--accent); color:#fff}
   .menubtn{display:none}
+  .vshort{display:none}
+  @media (max-width:380px){ .vlong{display:none} .vshort{display:inline} }
   .dashsum{display:none}
 
   /* ---------- リスト表示（スマホ向け） ---------- */
@@ -380,6 +417,12 @@
   .lv-dec{--sc:var(--danger); background:color-mix(in srgb,var(--danger) 7%, var(--panel))}
   .lv-dec .lv-head{cursor:default}
   .lv-sectitle{font-size:12px; font-weight:700; color:var(--muted); margin:4px 4px 8px; display:flex; align-items:center; gap:8px}
+  .expandall{margin-left:auto; white-space:nowrap; font-weight:600}
+  .corner{gap:6px}
+  .corner .expandall{font-size:11px; padding:3px 7px}
+  .cornerlbl{white-space:nowrap}
+  @media (max-width:700px){ .corner .cornerlbl{display:none} .corner .ealong{display:none} .corner .expandall{margin:0 auto} }
+  body.printing .expandall{display:none}
   .lv-addschool{width:100%; justify-content:center; min-height:46px; margin-top:4px}
 
   /* ---------- タッチ端末：タップ領域・iOSの入力ズーム対策 ---------- */
@@ -397,7 +440,7 @@
   }
 
   /* タブレット等（タッチ＋広い画面）：タイムライン左列を広げてボタンを収める */
-  @media (pointer:coarse) and (min-width:701px){ :root{--leftw:340px} }
+  @media (pointer:coarse) and (min-width:701px){ :root{--leftw:370px} }
   .alertlist li>span:first-child{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 
   /* ---------- 狭い画面（スマホ） ---------- */
@@ -409,6 +452,13 @@
     .menubtn{display:inline-flex}
     .drivemini{display:inline-flex}
     .brandlong{display:none}
+    /* ヘッダー1段目：アイコン類は1行に保ち、タイトルが縮む */
+    header .toprow.mainrow{gap:6px}
+    header .toprow.mainrow>.spacer{display:none}
+    .brand{flex:1 1 0; min-width:0; overflow:hidden}
+    .brand>span:not(.dot):not(.demotag){min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+    .brand .dot{flex:0 0 auto}
+    .drivemini{font-size:14px; padding:4px 7px}
     header:not(.menuopen) #themeBtn{display:none}
     .viewtoggle button{padding:6px 9px}
     header .toolrow, header .namewrap{display:none}
@@ -443,7 +493,8 @@
     /* スマホのタイムラインは閲覧用：左列は名前と編集のみ */
     .leftcell{overflow:hidden}
     .row.schoolhdr .schoolmeta .actbtn,.row.schoolhdr .schoolmeta .reorder,.row.schoolhdr .fmtbadge,
-    .row.schoolhdr .examchip,.row.schoolhdr .ampm,.row.schoolhdr .inactbadge,.row.sub .subreorder{display:none}
+    .row.schoolhdr .examchip,.row.schoolhdr .ampm,.row.schoolhdr .inactbadge,.row.sub .subreorder,.row.schoolhdr [data-exams],
+    .row.schoolhdr .schoolmeta .guidelink{display:none}
     .row.schoolhdr .schoolmeta{margin-left:20px; gap:10px}
     .row2>*{min-width:100%}
     /* 詳細はボトムシート */
@@ -456,14 +507,14 @@
 <header>
   <div class="demobar"><span><b>デモ版</b>：<span class="dlong">表示中の学校・データはすべて架空です。編集内容はこのブラウザ内にだけ保存されます。</span><span class="dshort">データはすべて架空です</span></span>
     <button type="button" class="btn sm" id="demoReset">デモデータに戻す</button></div>
-  <div class="toprow">
+  <div class="toprow mainrow">
     <div class="brand"><span class="dot"></span><span><span class="brandlong">中学受験 </span>手続きトラッカー</span><span class="demotag">デモ</span></div>
     <span class="pill" id="rangePill"></span>
     <div class="spacer"></div>
     <div class="namewrap">編集者 <input id="editorName" placeholder="お名前" maxlength="12" /></div>
     <button type="button" class="drivemini hide" id="driveMini" title="Googleドライブ同期">☁</button>
     <div class="viewtoggle" id="viewToggle">
-      <button type="button" data-view="list" title="リスト表示">リスト</button><button type="button" data-view="timeline" title="タイムライン表示">タイムライン</button>
+      <button type="button" data-view="list" title="リスト表示">リスト</button><button type="button" data-view="timeline" title="タイムライン表示"><span class="vlong">タイムライン</span><span class="vshort">日程</span></button>
     </div>
     <button class="btn ghost sm" id="themeBtn" title="テーマ切替">🌓</button>
     <button class="btn sm menubtn" id="menuBtn" title="メニュー" aria-label="メニュー">☰</button>
@@ -517,13 +568,19 @@
       <div style="font-size:11px;color:var(--muted);margin-top:4px">選んだ学校のタスク構成・日程・出願情報を複製します（学校名は入力してください。完了状態はリセットされます）。</div>
     </div>
     <div class="row2">
-      <div class="field" style="flex:2">
+      <div class="field">
         <label>学校名</label>
         <input class="input" id="f_name" placeholder="例）○○中学校（第1回）" />
       </div>
-      <div class="field" style="flex:3">
+    </div>
+    <div class="row2">
+      <div class="field">
         <label>募集要項ページ URL（任意）</label>
-        <input class="input" id="f_url" type="url" placeholder="https://..." />
+        <input class="input" id="f_url" type="url" inputmode="url" placeholder="https://..." />
+      </div>
+      <div class="field">
+        <label>出願サイト URL（任意）</label>
+        <input class="input" id="f_apply" type="url" inputmode="url" placeholder="https://..." />
       </div>
     </div>
     <div class="field">
@@ -558,6 +615,23 @@
       <button class="btn del hide" id="deleteSchool">この学校を削除</button>
       <button class="btn" data-close>キャンセル</button>
       <button class="btn primary" id="saveSchool">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Past exams modal -->
+<div class="overlay" id="examOverlay">
+  <div class="modal">
+    <h3 id="examTitle">📚 過去問<button class="btn ghost close" data-close>✕</button></h3>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">年度ごとに、教科別の得点と合格最低点を記録します。合計（得点）は自動計算です。空欄の教科は計算に含めません。</div>
+    <div id="e_items"></div>
+    <button class="btn sm" id="addExamBtn" style="margin-top:8px">＋ 年度を追加</button>
+    <div class="field" style="margin-top:18px"><label>年度を通した傾向</label><textarea class="input" id="e_trend" rows="3" placeholder="例）算数の大問1・2は計算と小問集合で安定。後半の図形が難化傾向"></textarea></div>
+    <div class="field"><label>気付き・対策</label><textarea class="input" id="e_measures" rows="3" placeholder="例）理科は時間不足。計算問題から先に解く"></textarea></div>
+    <div class="field"><label>コメント</label><textarea class="input" id="e_comment" rows="2"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn" data-close>キャンセル</button>
+      <button class="btn primary" id="saveExams">保存</button>
     </div>
   </div>
 </div>
@@ -664,6 +738,13 @@ let fileHandle=null;       // File System Access ハンドル
 let fileLastModified=0;    // 最終読込/保存時の mtime
 let fileName="";           // 表示名
 const expanded=new Set();  // 展開中の学校id
+// 全学校の一括 展開／折りたたみ：1校でも閉じていれば「すべて展開」、全部開いていれば「すべて折りたたむ」
+function allExpanded(){ return STATE.schools.length>0 && STATE.schools.every(s=>expanded.has(s.id)); }
+function expandAllBtn(){ if(!STATE.schools.length)return"";
+  const all=allExpanded();
+  return `<button type="button" class="btn sm expandall" data-expandall title="${all?"すべての学校のタスクを折りたたむ":"すべての学校のタスクを展開する"}">${all?'▲ <span class="ealong">すべて</span>折りたたむ':'▼ <span class="ealong">すべて</span>展開'}</button>`; }
+function toggleExpandAll(){ if(allExpanded())expanded.clear(); else STATE.schools.forEach(s=>expanded.add(s.id)); render(); }
+document.addEventListener("click",e=>{ if(e.target.closest("[data-expandall]")){ e.preventDefault(); toggleExpandAll(); } });
 let DAY_W=34;              // 1日の横幅(px)。印刷時はA3幅に合わせて縮める
 const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const IS_TOUCH=window.matchMedia("(pointer:coarse)").matches;
@@ -688,8 +769,21 @@ function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("sh
 
 function blankSchool(){
   return {id:uid(),name:"",color:PALETTE[(STATE?.schools.length||0)%PALETTE.length],order:STATE?STATE.schools.length:0,
-    active:true,url:"",applicationFormat:"",documents:{report:false,gradeCopy:false,selfReport:false},tasks:DEFAULT_TASKS.map(newTask)};
+    active:true,url:"",applyUrl:"",applicationFormat:"",documents:{report:false,gradeCopy:false,selfReport:false},tasks:DEFAULT_TASKS.map(newTask),
+    pastExams:[],examNotes:{trend:"",measures:"",comment:""}};
 }
+/* ===== 過去問 ===== */
+const SUBJ=[["jp","国語"],["math","算数"],["soc","社会"],["sci","理科"]];
+function numOrNull(v){ if(v===null||v===undefined)return null;
+  const t=String(v).replace(/[０-９．－]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[^\d.\-]/g,""); // 全角数字も受け付ける
+  if(!/\d/.test(t))return null; const n=Number(t); return isFinite(n)?n:null; }
+function newExam(r){ r=r||{}; const sc=r.scores||{}, mn=r.mins||{};
+  const o={id:r.id||uid(),year:r.year!==undefined&&r.year!==null?String(r.year):"",scores:{},mins:{},comment:r.comment||""};
+  SUBJ.forEach(([k])=>{ o.scores[k]=numOrNull(sc[k]); o.mins[k]=numOrNull(mn[k]); }); o.mins.total=numOrNull(mn.total);
+  return o; }
+function examTotal(r){ const v=SUBJ.map(([k])=>r.scores[k]).filter(x=>x!==null); return v.length?Math.round(v.reduce((a,b)=>a+b,0)*10)/10:null; }
+function fmtNum(v){ return v===null||v===undefined?"":String(v); }
+function diffHtml(score,min){ if(score===null||min===null)return""; const d=Math.round((score-min)*10)/10; return `<span class="ediff ${d>=0?"ok":"ng"}">${d>=0?"+":""}${d}</span>`; }
 function defaultState(){
   return {meta:{version:1,rangeStart:"2026-12-01",rangeEnd:"2027-02-28",lastModified:"",lastModifiedBy:""},schools:[],decisions:[]};
 }
@@ -714,20 +808,27 @@ function mutate(){ touch(); saveLocal(); render(); driveMarkDirty(); }
 
 /* データ健全化(読込時の後方互換) */
 function sanitize(data){
-  const s=defaultState();
-  if(data&&data.meta)Object.assign(s.meta,data.meta);
+  // 知らない項目も消さずに残す（将来の版で増えた項目を、古い版で保存しても失わないため）
+  const s=Object.assign(defaultState(),(data&&typeof data==="object")?data:{});
+  s.meta=Object.assign(defaultState().meta,(data&&data.meta)||{});
+  s.schools=[];
   if(data&&Array.isArray(data.schools)){
     s.schools=data.schools.map((sc,i)=>{
-      const n=blankSchool(); n.id=sc.id||uid(); n.name=sc.name||""; n.color=sc.color||PALETTE[i%PALETTE.length];
+      const n=Object.assign(blankSchool(),(sc&&typeof sc==="object")?sc:{}); n.id=sc.id||uid(); n.name=sc.name||""; n.color=sc.color||PALETTE[i%PALETTE.length];
       n.order=typeof sc.order==="number"?sc.order:i; n.applicationFormat=sc.applicationFormat||"";
       n.documents={report:!!(sc.documents&&sc.documents.report),gradeCopy:!!(sc.documents&&sc.documents.gradeCopy),selfReport:!!(sc.documents&&sc.documents.selfReport)};
       n.active=sc.active!==false;
       n.url=typeof sc.url==="string"?sc.url:"";
+      n.applyUrl=typeof sc.applyUrl==="string"?sc.applyUrl:"";
+      n.pastExams=Array.isArray(sc.pastExams)?sc.pastExams.map(newExam):[];
+      const en=(sc.examNotes&&typeof sc.examNotes==="object")?sc.examNotes:{};
+      n.examNotes={trend:en.trend||"",measures:en.measures||"",comment:en.comment||""};
       if(Array.isArray(sc.tasks)&&sc.tasks.length){ n.tasks=sc.tasks.map(newTask); }
       else if(sc.items&&typeof sc.items==="object"){ // 旧形式からの移行
         n.tasks=OLD_ORDER.filter(k=>sc.items[k]).map(k=>newTask(Object.assign({},OLD_META[k],sc.items[k])));
         if(!n.tasks.length)n.tasks=DEFAULT_TASKS.map(newTask);
-      }
+      } else { n.tasks=DEFAULT_TASKS.map(newTask); }
+      delete n.items;
       return n;
     }).sort((a,b)=>a.order-b.order);
   }
@@ -832,7 +933,7 @@ function clampIdx(i,days){ return Math.max(0,Math.min(days.length-1,i)); }
 
 function renderAxis(days){
   const axis=$("#axis");
-  if(!days.length){ axis.innerHTML=`<div class="corner">学校＼日付</div><div style="padding:10px;color:var(--muted)">期間が未設定です</div>`; return; }
+  if(!days.length){ axis.innerHTML=`<div class="corner"><span class="cornerlbl">学校＼日付</span>${expandAllBtn()}</div><div style="padding:10px;color:var(--muted)">期間が未設定です</div>`; return; }
   // months
   let months="",cur=null,start=0;
   const groups=[];
@@ -845,7 +946,7 @@ function renderAxis(days){
     if(d.getTime()===today.getTime())cls.push("today");
     daysHtml+=`<div class="${cls.join(" ")}"${hol?` title="${esc(hol)}"`:""}><span class="dn">${d.getDate()}</span><span class="wd">${hol?"祝":WD[wd]}</span></div>`; });
   const totalW=days.length*DAY_W;
-  axis.innerHTML=`<div class="corner">学校＼日付</div>
+  axis.innerHTML=`<div class="corner"><span class="cornerlbl">学校＼日付</span>${expandAllBtn()}</div>
     <div class="axcol"><div class="months" style="width:${totalW}px">${months}</div>
     <div class="days" style="width:${totalW}px">${daysHtml}</div></div>`;
 }
@@ -943,6 +1044,8 @@ function renderRows(days){
         ${fmt?`<span class="fmtbadge">${fmt}</span>`:""}
         <span class="ring">${done}/${total}</span>
         ${sc.url?`<a class="guidelink" href="${esc(normUrl(sc.url))}" target="_blank" rel="noopener" title="募集要項ページを開く">🔗</a>`:""}
+        ${sc.applyUrl?`<a class="guidelink" href="${esc(normUrl(sc.applyUrl))}" target="_blank" rel="noopener" title="出願サイトを開く">📝</a>`:""}
+        <button class="btn ghost sm" data-exams="${sc.id}" title="過去問の記録${sc.pastExams.length?`（${sc.pastExams.length}件）`:""}">📚</button>
         <button class="btn ghost sm actbtn${sc.active===false?" on":""}" data-toggleactive="${sc.id}" title="${sc.active===false?'有効化してカウントに戻す':'カウント対象から除外（インアクティブ化）'}">${sc.active===false?'復活':'除外'}</button>
         <span class="reorder"><button class="btn ghost" data-up="${sc.id}" title="上へ">▲</button><button class="btn ghost" data-down="${sc.id}" title="下へ">▼</button></span>
         <button class="btn ghost sm" data-edit="${sc.id}" title="編集">✎</button>
@@ -1101,6 +1204,29 @@ function lvTaskHtml(t,checkAttr,itemAttr,no){
     ${t.done?"":statusChip(t)}
   </li>`;
 }
+/* リスト表示：学校カード内の過去問まとめ */
+function examTableHtml(recs){
+  if(!recs.length)return"";
+  const head=`<tr><th>年度</th>${SUBJ.map(([,n])=>`<th>${n[0]}</th>`).join("")}<th>計</th></tr>`;
+  const cell=(v,m)=>`<td>${v===null?'<span class="emut">—</span>':`<b class="${m===null?"":v>=m?"eok":"eng"}">${v}</b>`}${m!==null?`<small>/${m}</small>`:""}</td>`;
+  const rows=recs.map(r=>{ const t=examTotal(r);
+    return `<tr><th>${esc(r.year||"—")}</th>${SUBJ.map(([k])=>cell(r.scores[k],r.mins[k])).join("")}${cell(t,r.mins.total)}</tr>`; }).join("");
+  return `<div class="etblwrap"><table class="etbl">${head}${rows}</table></div>`;
+}
+function lvExamsHtml(sc){
+  const recs=sc.pastExams.slice().sort((a,b)=>String(b.year).localeCompare(String(a.year),undefined,{numeric:true}));
+  const nt=sc.examNotes||{};
+  const notes=[["傾向",nt.trend],["気付き・対策",nt.measures],["コメント",nt.comment]].filter(x=>x[1]);
+  const coms=recs.filter(r=>r.comment);
+  return `<div class="lv-exams">
+    <div class="lv-exhead"><b>📚 過去問</b><span class="emut">${recs.length?recs.length+"年度分":"未記録"}</span>
+      <button class="btn sm" data-exams="${sc.id}" style="margin-left:auto">${recs.length||notes.length?"✎ 記録・編集":"＋ 記録する"}</button></div>
+    ${examTableHtml(recs)}
+    ${recs.length?`<div class="elegend">得点／合格最低点（<span class="eok">●</span>最低点以上 <span class="eng">●</span>未満）</div>`:""}
+    ${coms.length?`<ul class="ecoms">${coms.map(r=>`<li><b>${esc(r.year||"—")}</b> ${esc(r.comment)}</li>`).join("")}</ul>`:""}
+    ${notes.map(([k,v])=>`<div class="enote"><span>${k}</span><div>${esc(v)}</div></div>`).join("")}
+  </div>`;
+}
 function renderList(){
   const lv=$("#listview");
   if(!document.body.classList.contains("mode-list")){ lv.innerHTML=""; return; }
@@ -1118,7 +1244,7 @@ function renderList(){
       <button class="btn sm" data-editdecisions>${decs.length?"✎ 編集":"＋ 追加"}</button></div>`;
   if(decs.length){ h+=`<ul class="lv-tasks">`+decs.map(t=>lvTaskHtml(t,`data-dcheck="${t.id}"`,`data-decision="${t.id}"`)).join("")+`</ul>`; }
   h+=`</div>`;
-  h+=`<div class="lv-sectitle">学校（${STATE.schools.length}）</div>`;
+  h+=`<div class="lv-sectitle">学校（${STATE.schools.length}）${expandAllBtn()}</div>`;
   STATE.schools.forEach((sc,si)=>{
     const isExp=expanded.has(sc.id);
     const total=sc.tasks.filter(hasDate).length, done=sc.tasks.filter(t=>hasDate(t)&&t.done).length;
@@ -1139,6 +1265,7 @@ function renderList(){
             ${exT?`<span class="examchip">受験 ${examDateStr}${examT?" "+examT:""}</span>`:""}
             ${ampm?`<span class="ampm ${ampm.toLowerCase()}">${ampm}</span>`:""}
             ${fmt?`<span class="fmtbadge">${fmt}</span>`:""}
+            ${sc.pastExams.length?`<span class="fmtbadge">📚 過去問 ${sc.pastExams.length}</span>`:""}
           </div>
           ${!isExp&&nx?`<div class="lv-next">次：<b>${esc(nx.label)}</b> ${esc(taskDateText(nx))} ${statusChip(nx)}</div>`:""}
         </div>
@@ -1149,11 +1276,13 @@ function renderList(){
       h+=`<div class="lv-actions">
           <button class="btn sm" data-edit="${sc.id}">✎ 編集</button>
           ${sc.url?`<a class="btn sm" href="${esc(normUrl(sc.url))}" target="_blank" rel="noopener" style="text-decoration:none">🔗 募集要項</a>`:""}
+          ${sc.applyUrl?`<a class="btn sm" href="${esc(normUrl(sc.applyUrl))}" target="_blank" rel="noopener" style="text-decoration:none">📝 出願サイト</a>`:""}
           <button class="btn sm actbtn${inactive?" on":""}" data-toggleactive="${sc.id}">${inactive?"復活":"除外"}</button>
           <span class="reorder"><button class="btn ghost" data-up="${sc.id}" title="上へ"${si===0?" disabled":""}>▲</button><button class="btn ghost" data-down="${sc.id}" title="下へ"${si===STATE.schools.length-1?" disabled":""}>▼</button></span>
         </div>
         <ul class="lv-tasks">${sc.tasks.map((t,ti)=>lvTaskHtml(t,`data-check="${sc.id}:${t.id}"`,`data-item="${sc.id}:${t.id}"`,ti+1)).join("")}</ul>
-        <div class="lv-addtask"><button class="btn sm" data-addtask="${sc.id}">＋ タスクを追加</button></div>`;
+        <div class="lv-addtask"><button class="btn sm" data-addtask="${sc.id}">＋ タスクを追加</button></div>
+        ${lvExamsHtml(sc)}`;
     }
     h+=`</div>`;
   });
@@ -1191,6 +1320,7 @@ function onBoardClick(e){
   const ck=e.target.closest("[data-check]"); if(ck){ const [sid,tid]=ck.dataset.check.split(":"); const sc=STATE.schools.find(s=>s.id===sid); const t=sc&&sc.tasks.find(x=>x.id===tid); if(t){ t.done=!t.done; mutate(); if(t.done)toast("完了にしました ✓"); } return; }
   const dck=e.target.closest("[data-dcheck]"); if(dck){ const t=(STATE.decisions||[]).find(x=>x.id===dck.dataset.dcheck); if(t){ t.done=!t.done; mutate(); } return; }
   const exp=e.target.closest("[data-expand]"); if(exp){ const id=exp.dataset.expand; expanded.has(id)?expanded.delete(id):expanded.add(id); render(); return; }
+  const ex=e.target.closest("[data-exams]"); if(ex){ openExamModal(ex.dataset.exams); return; }
   const ed=e.target.closest("[data-edit]"); if(ed){ openSchoolModal(ed.dataset.edit); return; }
   const ta=e.target.closest("[data-toggleactive]"); if(ta){ const s=STATE.schools.find(x=>x.id===ta.dataset.toggleactive); if(s){ s.active=(s.active===false); mutate(); } return; }
   const up=e.target.closest("[data-up]"); if(up){ moveSchool(up.dataset.up,-1); return; }
@@ -1314,6 +1444,7 @@ function openSchoolModal(id,opts){
   $("#schoolModalTitle").childNodes[0].nodeValue=id?"学校を編集 ":"学校を追加 ";
   $("#f_name").value=modalDraft.name||"";
   $("#f_url").value=modalDraft.url||"";
+  $("#f_apply").value=modalDraft.applyUrl||"";
   const cf=$("#copyFromField");
   if(!id&&STATE.schools.length){ cf.classList.remove("hide");
     $("#copyFrom").innerHTML=`<option value="">— コピー元の学校を選択 —</option>`+STATE.schools.map(s=>`<option value="${s.id}">${esc(s.name||"（名称未設定）")}</option>`).join("");
@@ -1346,6 +1477,7 @@ function saveSchoolFromModal(){
   collectTasks(); const sc=modalDraft;
   sc.name=$("#f_name").value.trim();
   sc.url=$("#f_url").value.trim();
+  sc.applyUrl=$("#f_apply").value.trim();
   sc.color=($("#f_swatches .sw.sel")||{}).dataset?.c||sc.color;
   sc.applicationFormat=($$('#f_format input').find(r=>r.checked)||{}).value||"";
   sc.documents.report=$("#f_report").checked; sc.documents.gradeCopy=$("#f_grade").checked; sc.documents.selfReport=$("#f_self").checked;
@@ -1426,6 +1558,70 @@ function openDecisionPopover(id,ev){
   $("#pop_edit").onclick=()=>{ pop.classList.remove("open"); openDecisionsModal(); };
 }
 
+/* ===================== 過去問の記録 ===================== */
+let examSchoolId=null, examDraft=null;
+function examCardHtml(r){
+  const inp=(attr,v,ph)=>`<input class="input enum" ${attr} value="${fmtNum(v)}" inputmode="decimal" placeholder="${ph||""}" />`;
+  return `<div class="ecard" data-eid="${r.id}">
+    <div class="ecard-head"><input class="input eyear" data-ef="year" value="${esc(r.year)}" inputmode="numeric" placeholder="例）2026" /><span class="emut">年度</span>
+      <button type="button" class="btn ghost te-del" data-edel title="この年度を削除" style="margin-left:auto">🗑</button></div>
+    <div class="egrid">
+      <span></span>${SUBJ.map(([,n])=>`<span class="eh">${n}</span>`).join("")}<span class="eh">合計</span>
+      <span class="el">得点</span>${SUBJ.map(([k])=>inp(`data-sc="${k}"`,r.scores[k])).join("")}<span class="etot" data-tot></span>
+      <span class="el">最低点</span>${SUBJ.map(([k])=>inp(`data-mn="${k}"`,r.mins[k])).join("")}${inp(`data-mn="total"`,r.mins.total)}
+      <span class="el">差</span>${SUBJ.map(([k])=>`<span class="ed" data-d="${k}"></span>`).join("")}<span class="ed" data-d="total"></span>
+    </div>
+    <textarea class="input" data-ef="comment" rows="2" placeholder="コメント（例：時間配分ミス、大問3が難しかった）">${esc(r.comment)}</textarea>
+  </div>`;
+}
+function readExamCard(w,r){
+  r.year=w.querySelector('[data-ef="year"]').value.trim();
+  r.comment=w.querySelector('[data-ef="comment"]').value;
+  w.querySelectorAll("[data-sc]").forEach(el=>r.scores[el.dataset.sc]=numOrNull(el.value));
+  w.querySelectorAll("[data-mn]").forEach(el=>r.mins[el.dataset.mn]=numOrNull(el.value));
+}
+function updateExamCard(w,r){
+  const t=examTotal(r); w.querySelector("[data-tot]").textContent=t===null?"—":t;
+  SUBJ.forEach(([k])=>{ w.querySelector(`[data-d="${k}"]`).innerHTML=diffHtml(r.scores[k],r.mins[k]); });
+  w.querySelector('[data-d="total"]').innerHTML=diffHtml(t,r.mins.total);
+}
+function collectExams(){ examDraft.forEach(r=>{ const w=$(`#e_items .ecard[data-eid="${r.id}"]`); if(w)readExamCard(w,r); }); }
+function renderExamEditors(){
+  const wrap=$("#e_items");
+  wrap.innerHTML=examDraft.length?examDraft.map(examCardHtml).join(""):'<div class="emut" style="padding:10px 2px">まだ記録がありません。「＋ 年度を追加」から入力してください。</div>';
+  examDraft.forEach(r=>{ const w=wrap.querySelector(`.ecard[data-eid="${r.id}"]`); if(w)updateExamCard(w,r); });
+}
+function openExamModal(sid){
+  const sc=STATE.schools.find(s=>s.id===sid); if(!sc)return;
+  examSchoolId=sid; examDraft=sc.pastExams.map(newExam);
+  $("#examTitle").childNodes[0].nodeValue="📚 過去問 — "+(sc.name||"（名称未設定）")+" ";
+  const nt=sc.examNotes||{}; $("#e_trend").value=nt.trend||""; $("#e_measures").value=nt.measures||""; $("#e_comment").value=nt.comment||"";
+  renderExamEditors();
+  $("#examOverlay").classList.add("open"); $("#examOverlay").scrollTop=0;
+}
+$("#addExamBtn").onclick=()=>{
+  collectExams();
+  const ys=examDraft.map(r=>parseInt(r.year,10)).filter(n=>!isNaN(n));
+  const y=ys.length?Math.min(...ys)-1:new Date().getFullYear();
+  const r=newExam({year:String(y)}); examDraft.push(r); renderExamEditors();
+  const w=$(`#e_items .ecard[data-eid="${r.id}"]`); if(w)w.scrollIntoView({block:"center"});
+};
+$("#e_items").addEventListener("input",e=>{
+  const w=e.target.closest(".ecard"); if(!w)return; const r=examDraft.find(x=>x.id===w.dataset.eid); if(!r)return;
+  readExamCard(w,r); updateExamCard(w,r);
+});
+$("#e_items").addEventListener("click",e=>{
+  if(!e.target.closest("[data-edel]"))return; const w=e.target.closest(".ecard"); collectExams();
+  const r=examDraft.find(x=>x.id===w.dataset.eid);
+  if(confirm(`${r.year||"この"}年度の記録を削除しますか？`)){ examDraft=examDraft.filter(x=>x.id!==r.id); renderExamEditors(); }
+});
+$("#saveExams").onclick=()=>{
+  collectExams(); const sc=STATE.schools.find(s=>s.id===examSchoolId); if(!sc){ closeOverlays(); return; }
+  sc.pastExams=examDraft.slice().sort((a,b)=>String(b.year).localeCompare(String(a.year),undefined,{numeric:true}));
+  sc.examNotes={trend:$("#e_trend").value,measures:$("#e_measures").value,comment:$("#e_comment").value};
+  closeOverlays(); mutate(); toast("過去問の記録を保存しました");
+};
+
 /* ===================== PDF出力（A3横・カレンダーのみ） ===================== */
 let _printPrev=null;
 // バーラベルがバー内に収まらない場合は右側に出す
@@ -1442,7 +1638,7 @@ function enterPrintLayout(){
   document.body.classList.add('printing'); document.body.classList.remove('mode-list');
   // 横幅をA3横に合わせる（縦は複数ページ可）。等倍縮小ではなく列幅を調整
   const n=(dayList().length)||1;
-  const leftwPx=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--leftw'),10)||288;
+  const leftwPx=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--leftw'),10)||330;
   const availW=Math.round(400/25.4*96); // A3横のコンテンツ幅(余白10mm) ≈ 1512px @96dpi
   DAY_W=Math.max(6, (availW-leftwPx)/n);
   render();
@@ -1507,7 +1703,10 @@ $("#demoReset").onclick=()=>{ if(!confirm("デモデータを最初の状態に�
   STATE=sanitize(demoState()); expanded.clear(); saveLocal(); render(); toast("デモデータに戻しました"); };
 
 /* theme */
-function applyTheme(t){ if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t); else document.documentElement.removeAttribute("data-theme"); }
+function applyTheme(t){ if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t); else document.documentElement.removeAttribute("data-theme");
+  // ステータスバーの色をヘッダーと揃える（手動でテーマを選んだとき用）
+  const metas=$$('meta[name="theme-color"]'), col={light:"#ffffff",dark:"#161c2b"};
+  metas.forEach(m=>{ if(!m.dataset.def)m.dataset.def=m.content; m.content=(t==="light"||t==="dark")?col[t]:m.dataset.def; }); }
 $("#themeBtn").onclick=()=>{ const cur=localStorage.getItem(LS_THEME)||"auto";
   const next=cur==="auto"?"light":cur==="light"?"dark":"auto"; localStorage.setItem(LS_THEME,next); applyTheme(next); toast("テーマ："+({auto:"自動",light:"ライト",dark:"ダーク"}[next])); };
 
@@ -1712,7 +1911,7 @@ function openDriveModal(){ renderDriveModal(); $("#driveOverlay").classList.add(
 
 /* ===================== デモデータ（開いた日に合わせて年をずらす。月日は変えない） ===================== */
 const DEMO_ANCHOR="2026-12-17";
-const DEMO_DATA={"meta":{"version":1,"rangeStart":"2026-12-01","rangeEnd":"2027-02-28","lastModified":"2026-12-17T09:00+09:00","lastModifiedBy":"デモ"},"schools":[{"id":"demohbrpoig8f","name":"みどり台女子（特別選抜）","color":"#0ea5a4","order":0,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demo1cbfno6b9","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2026-12-01","end":"2027-01-07","date":"","time":"","startTime":"09:00","endTime":"18:00","done":false,"note":"受験料振り込み含む、前期の遅刻・早退・欠席日数"},{"id":"demom80o2rak1","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-01-10","date":"","time":"","startTime":"14:00","endTime":"17:00","done":false,"note":""},{"id":"demovrjnvgfyg","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-01-11","time":"16:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demowwqc38hyf","label":"入学手続き","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-01-11","end":"2027-02-04","date":"","time":"16:00","startTime":"16:00","endTime":"16:00","done":false,"note":""},{"id":"demo9sxmecosf","label":"納付金振り込み","color":"#3b82f6","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-04","time":"16:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demoogyr3xkxw","label":"入学ガイダンス","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"","endTime":"","done":false,"note":""}]},{"id":"demonrek8pk3y","name":"みどり台女子（特進①）","color":"#f59e0b","order":1,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":true,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demor9oudocuz","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2026-12-01","end":"2027-01-07","date":"","time":"","startTime":"09:00","endTime":"18:00","done":false,"note":"受験料振り込み含む、前期の遅刻・早退・欠席日数"},{"id":"demorenun5z3j","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-01-13","end":"2027-01-13","date":"","time":"","startTime":"08:40","endTime":"12:00","done":false,"note":""},{"id":"demoqip98q1zx","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-01-14","time":"14:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demooi65fdhjk","label":"入学手続き","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-01-14","end":"2027-02-04","date":"","time":"","startTime":"14:00","endTime":"16:00","done":false,"note":""},{"id":"demo1eyy37q9a","label":"納付金振り込み","color":"#3b82f6","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-04","time":"16:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demoh8rvhs1k3","label":"入学ガイダンス","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"","endTime":"","done":false,"note":""}]},{"id":"demoaq6l6gt6m","name":"あおば学園","color":"#4c6ef5","order":2,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":true,"selfReport":false},"tasks":[{"id":"demojxk87au5b","label":"必要書類依頼","color":"#0ea5a4","mode":"deadline","timeMode":"none","start":"","end":"","date":"2026-12-18","time":"","startTime":"","endTime":"","done":true,"note":""},{"id":"demohxtpdpff5","label":"出願手続き（予備登録）","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2026-12-20","end":"2027-01-16","date":"","time":"","startTime":"09:00","endTime":"16:00","done":false,"note":""},{"id":"demoe8ii49kq7","label":"受験料振り込み","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-01-16","date":"","time":"","startTime":"10:00","endTime":"16:00","done":false,"note":""},{"id":"demo1n8mtzx27","label":"必要書類提出","color":"#0ea5a4","mode":"deadline","timeMode":"none","start":"","end":"","date":"2027-01-18","time":"","startTime":"","endTime":"","done":false,"note":"必着、簡易書留（12月までの通知表のコピー、受験票控え）"},{"id":"demo2hpoevb9o","label":"受験料支払い","color":"#f59e0b","mode":"period","timeMode":"none","start":"2027-01-10","end":"2027-01-22","date":"","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demooaedoecve","label":"面接終了時刻通知","color":"#4c6ef5","mode":"deadline","timeMode":"none","start":"","end":"","date":"2027-01-18","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demo6pr5n8i4p","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-01","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demo40mgg1w10","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"08:00","startTime":"","endTime":"","done":false,"note":"親が発表時に確認、書類受け取り要否を判断"},{"id":"demo3dgdzvgpm","label":"入学書類受け取り","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-02","date":"","time":"","startTime":"09:00","endTime":"12:00","done":false,"note":""},{"id":"demom82i1lr3p","label":"入学手続き①","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-02","date":"2027-02-03","time":"13:00","startTime":"09:00","endTime":"12:00","done":false,"note":""},{"id":"demoe29gd8afp","label":"入学手続き②","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-03","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demok054nzdky","label":"納付金振り込み","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-03","date":"2027-02-03","time":"15:00","startTime":"08:00","endTime":"13:00","done":false,"note":""}]},{"id":"demoayq3s195j","name":"わかば女子（第1回）","color":"#6366f1","order":3,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":true},"tasks":[{"id":"demomsnd8dudd","label":"予備登録","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2026-12-20","end":"2027-01-10","date":"","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demo467kd6fle","label":"出願手続き","color":"#f59e0b","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-01-29","date":"","time":"","startTime":"00:00","endTime":"23:59","done":false,"note":"受験料振り込み含む"},{"id":"demoepzhpcf07","label":"自己申告書記入","color":"#4c6ef5","mode":"deadline","timeMode":"none","start":"","end":"","date":"2027-01-29","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demouqnupqzit","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-01","date":"","time":"","startTime":"08:10","endTime":"12:00","done":false,"note":""},{"id":"demo3uea3ge8n","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"11:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demo6qiwepxsk","label":"入学書類受け取り","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-03","date":"","time":"","startTime":"11:00","endTime":"16:00","done":false,"note":"入学辞退届兼入学金返還申請書を事務室で受け取る"},{"id":"demo28t7a9tgi","label":"納付金振り込み","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-03","date":"","time":"","startTime":"11:00","endTime":"16:00","done":false,"note":""},{"id":"demoqhg9jrsnv","label":"入学金返還申し込み","color":"#4c6ef5","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-08","time":"16:00","startTime":"","endTime":"","done":false,"note":"窓口提出"},{"id":"demonq65qdf1r","label":"入学説明会・入学関係書類提出","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"10:00","endTime":"12:00","done":false,"note":"誓約書、身分証明書兼通学証明書交付願、身元保証人届"}]},{"id":"democaviqk291","name":"ほしぞら学園（一般A）","color":"#10b981","order":4,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demo9ahej8cx9","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-02-01","date":"","time":"","startTime":"09:00","endTime":"07:00","done":false,"note":"振り込み含む"},{"id":"demoj1ictxcwn","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-01","date":"","time":"","startTime":"08:20","endTime":"12:10","done":false,"note":""},{"id":"demopgw90jpkl","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-01","time":"18:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demo0blv0prkg","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-04","date":"","time":"","startTime":"18:00","endTime":"12:00","done":false,"note":"学校維持整備費含む"},{"id":"demoyc4om3wto","label":"制服採寸","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demoobmzvrerw","label":"新入生オリエンテーション","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-20","end":"2027-02-20","date":"","time":"13:00","startTime":"13:00","endTime":"17:00","done":false,"note":""}]},{"id":"demo6z8vbhqlq","name":"ほしぞら学園（探究）","color":"#8b5cf6","order":5,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"democg1wu16hy","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-02-01","date":"","time":"","startTime":"09:00","endTime":"07:00","done":false,"note":"振り込み含む"},{"id":"demomqc1a78mx","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-01","date":"","time":"","startTime":"15:00","endTime":"16:15","done":false,"note":""},{"id":"demo1evuht6t0","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-01","time":"23:00","startTime":"","endTime":"","done":false,"note":"本人が2/2AM終了後確認"},{"id":"demouzs9im0yl","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-04","date":"","time":"","startTime":"","endTime":"12:00","done":false,"note":""},{"id":"demotz9atsn1u","label":"制服採寸","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demo322n64kfs","label":"新入生オリエンテーション","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-20","end":"2027-02-20","date":"","time":"13:00","startTime":"13:00","endTime":"17:00","done":false,"note":""}]},{"id":"demo6vfptomjb","name":"めいわ女子（第2回）","color":"#3b82f6","order":6,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"democp4e30my5","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-06","end":"2027-01-30","date":"","time":"","startTime":"09:00","endTime":"23:59","done":false,"note":"受験料振り込み含む"},{"id":"demozpjag1ol7","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-01","date":"","time":"","startTime":"15:00","endTime":"16:30","done":false,"note":""},{"id":"demo3d9ph3i37","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-01","time":"23:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demo9u26192k4","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-05","date":"","time":"","startTime":"23:00","endTime":"16:00","done":false,"note":""},{"id":"demo2qpr75pr2","label":"新入生保護者会","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2027-02-13","end":"2027-02-13","date":"","time":"","startTime":"","endTime":"","done":false,"note":"通知表コピー"}]},{"id":"demoesprvu8fi","name":"しらかば学園","color":"#ef4444","order":7,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demojoyjne00v","label":"予備登録","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2026-12-20","end":"2027-01-10","date":"","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demo830dn0yby","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-01-31","date":"","time":"","startTime":"10:00","endTime":"23:59","done":false,"note":"受験料振り込み含む"},{"id":"demo4awty088o","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-02","date":"","time":"","startTime":"07:30","endTime":"11:20","done":false,"note":""},{"id":"demo5or15byvz","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"20:00","startTime":"","endTime":"","done":false,"note":"親が発表時間に確認"},{"id":"demok3i8bzbf1","label":"納付金振り込み","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-04","date":"2026-12-02","time":"","startTime":"20:00","endTime":"14:00","done":false,"note":""},{"id":"demoi3ldqyun3","label":"入学手続き・制服採寸①","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-03","date":"","time":"","startTime":"10:00","endTime":"15:00","done":false,"note":""},{"id":"demouvyr0qf4b","label":"入学手続き・制服採寸②","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-04","end":"2027-02-04","date":"","time":"","startTime":"10:00","endTime":"15:00","done":false,"note":""},{"id":"demo8dwoecbpm","label":"新入生保護者説明会","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-13","end":"2027-02-13","date":"","time":"","startTime":"10:00","endTime":"11:30","done":false,"note":""}]},{"id":"demobjpi4hn3q","name":"めいわ女子（第3回）","color":"#10b981","order":8,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":true,"selfReport":false},"tasks":[{"id":"demoxkhktgbty","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-06","end":"2027-02-02","date":"","time":"","startTime":"09:00","endTime":"10:00","done":false,"note":"受験料振り込み含む"},{"id":"demozmepgthcw","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-02","date":"","time":"","startTime":"14:40","endTime":"16:55","done":false,"note":""},{"id":"demo81xe6va05","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"23:00","startTime":"","endTime":"","done":false,"note":"親が発表時に確認→2/3AMの受験校判断"},{"id":"demog1x3j1l7r","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-05","date":"","time":"","startTime":"23:00","endTime":"16:00","done":false,"note":""},{"id":"demo8431rupfr","label":"新入生保護者会","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2027-02-13","end":"2027-02-13","date":"","time":"","startTime":"","endTime":"","done":false,"note":"通知表コピー"}]},{"id":"demo2p3yvb5ul","name":"ほしぞら学園（一般B）","color":"#0ea5a4","order":9,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demo5nwqvrr9a","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-02-02","date":"","time":"","startTime":"09:00","endTime":"07:00","done":false,"note":"振り込み含む"},{"id":"demo7mfp059p4","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-02","date":"","time":"","startTime":"15:00","endTime":"17:20","done":false,"note":""},{"id":"demo52bfsozpt","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"23:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demox497w19vw","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-04","date":"","time":"","startTime":"23:00","endTime":"12:00","done":false,"note":"学校維持整備費含む"},{"id":"demo3rtqohmuh","label":"制服採寸","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demo8lmn4r7sg","label":"新入生オリエンテーション","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-20","end":"2027-02-20","date":"","time":"13:00","startTime":"13:00","endTime":"17:00","done":false,"note":""}]},{"id":"demomsoxlta8i","name":"わかば女子（第2回）","color":"#14b8a6","order":10,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":true},"tasks":[{"id":"demorcd9si5ga","label":"事前面談","color":"#4c6ef5","mode":"deadline","timeMode":"single","start":"","end":"","date":"2026-12-05","time":"15:00","startTime":"","endTime":"","done":true,"note":"通知表コピー、写真"},{"id":"demos442vldq4","label":"予備登録","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2026-12-20","end":"2027-01-10","date":"","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demohez5edjjt","label":"出願手続き","color":"#f59e0b","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-02-02","date":"","time":"","startTime":"00:00","endTime":"23:59","done":false,"note":"受験料振り込み含む"},{"id":"demofph90o7y2","label":"自己申告書記入","color":"#4c6ef5","mode":"deadline","timeMode":"none","start":"","end":"","date":"2027-01-29","time":"","startTime":"","endTime":"","done":false,"note":"事前面談について記入（面談日時、担当者名）"},{"id":"demo2t1tdgnnq","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-03","date":"","time":"","startTime":"08:10","endTime":"12:00","done":false,"note":""},{"id":"demofkpl9eka0","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-04","time":"11:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demo24scoss3e","label":"入学書類受け取り","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-04","end":"2027-02-08","date":"","time":"","startTime":"11:00","endTime":"16:00","done":false,"note":"入学辞退届兼入学金返還申請書を事務室で受け取る"},{"id":"demooqm1h8ojr","label":"納付金振り込み","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-04","end":"2027-02-08","date":"","time":"","startTime":"11:00","endTime":"16:00","done":false,"note":""},{"id":"demojedkts2h3","label":"入学金返還申し込み","color":"#4c6ef5","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-08","time":"16:00","startTime":"","endTime":"","done":false,"note":"窓口提出"},{"id":"demotzr6852fc","label":"入学説明会・入学関係書類提出","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"10:00","endTime":"12:00","done":false,"note":"誓約書、身分証明書兼通学証明書交付願、身元保証人届"}]},{"id":"demo1uqbfobrc","name":"すいめい英和（B日程）","color":"#f97316","order":11,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":true,"selfReport":false},"tasks":[{"id":"demol472rl15f","label":"予備登録","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2026-12-20","end":"2027-01-10","date":"","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demo4w0vugkv0","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-01-25","date":"","time":"","startTime":"09:00","endTime":"23:59","done":false,"note":"受験料振り込み含む"},{"id":"demo5sz9c3fuq","label":"必要書類依頼","color":"#0ea5a4","mode":"deadline","timeMode":"none","start":"","end":"","date":"2026-12-18","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demouhz6a830d","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-03","date":"","time":"","startTime":"07:15","endTime":"14:00","done":false,"note":"面接あり"},{"id":"demom7x52dnr9","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-03","time":"22:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demois25hbpkt","label":"納付金振り込み","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-04","date":"","time":"","startTime":"22:00","endTime":"15:00","done":false,"note":""},{"id":"demo9a90foh3h","label":"必要書類提出","color":"#0ea5a4","mode":"deadline","timeMode":"none","start":"","end":"","date":"2027-02-11","time":"","startTime":"","endTime":"","done":false,"note":"通知書コピー、保証書"},{"id":"demoj5s6r044p","label":"制服採寸","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"09:30","endTime":"13:00","done":false,"note":""},{"id":"demo39jym6ier","label":"保護者会","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-18","end":"2027-02-18","date":"","time":"","startTime":"13:30","endTime":"15:00","done":false,"note":""}]},{"id":"demo0v6rast5j","name":"めいわ女子（第4回）","color":"#db2777","order":12,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":true,"selfReport":false},"tasks":[{"id":"demo284wv98y3","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-06","end":"2027-02-03","date":"","time":"","startTime":"09:00","endTime":"06:00","done":false,"note":"受験料振り込み含む"},{"id":"demoumpyo0cu4","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-03","date":"","time":"","startTime":"07:30","endTime":"11:55","done":false,"note":""},{"id":"demoyyj5ci6vg","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-03","time":"21:30","startTime":"","endTime":"","done":false,"note":""},{"id":"demo2g73aj0je","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-05","date":"","time":"","startTime":"21:30","endTime":"16:00","done":false,"note":""},{"id":"demo4qvzfv8yu","label":"新入生保護者会","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2027-02-13","end":"2027-02-13","date":"","time":"","startTime":"","endTime":"","done":false,"note":"通知表コピー"}]},{"id":"demo58cepsof1","name":"ほしぞら学園（一般C）","color":"#ec4899","order":13,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demogg2ktbcud","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-02-04","date":"","time":"","startTime":"09:00","endTime":"07:00","done":false,"note":"振り込み含む"},{"id":"demoswx1jp70l","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-04","end":"2027-02-04","date":"","time":"","startTime":"08:20","endTime":"12:10","done":false,"note":""},{"id":"demoklfyp5jo3","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-04","time":"18:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demoq3qa3s8ke","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-04","end":"2027-02-05","date":"","time":"","startTime":"18:00","endTime":"15:00","done":false,"note":"学校維持整備費含む"},{"id":"demo2wt1q3tmy","label":"制服採寸","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demo4gpywssbz","label":"新入生オリエンテーション","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-20","end":"2027-02-20","date":"","time":"13:00","startTime":"13:00","endTime":"17:00","done":false,"note":""}]}],"decisions":[{"id":"demorad5sowom","label":"2/3AM すいめい英和可能性判断","color":"#ef4444","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-01-25","time":"23:59","startTime":"","endTime":"","done":false,"note":""},{"id":"demoqigct2cxi","label":"2/1AM受験校決定","color":"#ef4444","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-01-29","time":"23:59","startTime":"","endTime":"","done":false,"note":"あおば or わかば or ほしぞら"},{"id":"demofsu0lmi8x","label":"2/1PM受験校判断","color":"#ef4444","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-01-30","time":"23:59","startTime":"","endTime":"","done":false,"note":"ほしぞら or めいわ（インプット：あおば面接時間）"},{"id":"demo76rkq4svh","label":"2/2PM受験校判断","color":"#ef4444","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-01","time":"23:00","startTime":"","endTime":"","done":false,"note":"めいわ or ほしぞら（インプット：2/1 AM/PM合否）"},{"id":"demo3ejoz9xfz","label":"2/3AM受験校判断","color":"#ef4444","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"23:59","startTime":"","endTime":"","done":false,"note":"わかば or すいめい英和 or めいわ、あおば〇→受けない、ほしぞら or しらかば〇→本人次第、めいわ〇→わかば、全×→めいわ女子"}]};
+const DEMO_DATA={"meta":{"version":1,"rangeStart":"2026-12-01","rangeEnd":"2027-02-28","lastModified":"2026-12-17T09:00+09:00","lastModifiedBy":"デモ"},"schools":[{"id":"demohbrpoig8f","name":"みどり台女子（特別選抜）","color":"#0ea5a4","order":0,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demo1cbfno6b9","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2026-12-01","end":"2027-01-07","date":"","time":"","startTime":"09:00","endTime":"18:00","done":false,"note":"受験料振り込み含む、前期の遅刻・早退・欠席日数"},{"id":"demom80o2rak1","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-01-10","date":"","time":"","startTime":"14:00","endTime":"17:00","done":false,"note":""},{"id":"demovrjnvgfyg","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-01-11","time":"16:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demowwqc38hyf","label":"入学手続き","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-01-11","end":"2027-02-04","date":"","time":"16:00","startTime":"16:00","endTime":"16:00","done":false,"note":""},{"id":"demo9sxmecosf","label":"納付金振り込み","color":"#3b82f6","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-04","time":"16:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demoogyr3xkxw","label":"入学ガイダンス","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"","endTime":"","done":false,"note":""}],"applyUrl":"https://example.com/apply","pastExams":[{"id":"demoaq8h3xqyx","year":"2026","comment":"算数の大問4で時間切れ。見直しの時間を残す","scores":{"jp":68,"math":72,"soc":38,"sci":36},"mins":{"jp":55,"math":60,"soc":null,"sci":null,"total":190}},{"id":"demogo4b9uoe3","year":"2025","comment":"国語の記述で大きく失点","scores":{"jp":62,"math":58,"soc":40,"sci":33},"mins":{"jp":58,"math":62,"soc":null,"sci":null,"total":195}},{"id":"demot0hicct5h","year":"2024","comment":"初回。時間配分がつかめず","scores":{"jp":55,"math":61,"soc":35,"sci":30},"mins":{"jp":56,"math":60,"soc":null,"sci":null,"total":192}}],"examNotes":{"trend":"算数は大問1・2が計算と小問集合で安定。後半の図形と速さが年々難化。\n国語は記述が多く、時間が足りなくなりやすい。","measures":"算数は前半で確実に得点し、後半は(1)だけ取りにいく。\n国語は記述の下書きをせず、要素を箇条書きにしてからまとめる。","comment":"直近2年は合格最低点を超えてきた。社会の時事問題に注意。"}},{"id":"demonrek8pk3y","name":"みどり台女子（特進①）","color":"#f59e0b","order":1,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":true,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demor9oudocuz","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2026-12-01","end":"2027-01-07","date":"","time":"","startTime":"09:00","endTime":"18:00","done":false,"note":"受験料振り込み含む、前期の遅刻・早退・欠席日数"},{"id":"demorenun5z3j","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-01-13","end":"2027-01-13","date":"","time":"","startTime":"08:40","endTime":"12:00","done":false,"note":""},{"id":"demoqip98q1zx","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-01-14","time":"14:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demooi65fdhjk","label":"入学手続き","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-01-14","end":"2027-02-04","date":"","time":"","startTime":"14:00","endTime":"16:00","done":false,"note":""},{"id":"demo1eyy37q9a","label":"納付金振り込み","color":"#3b82f6","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-04","time":"16:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demoh8rvhs1k3","label":"入学ガイダンス","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"","endTime":"","done":false,"note":""}],"applyUrl":"https://example.com/apply","pastExams":[],"examNotes":{"trend":"","measures":"","comment":""}},{"id":"demoaq6l6gt6m","name":"あおば学園","color":"#4c6ef5","order":2,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":true,"selfReport":false},"tasks":[{"id":"demojxk87au5b","label":"必要書類依頼","color":"#0ea5a4","mode":"deadline","timeMode":"none","start":"","end":"","date":"2026-12-18","time":"","startTime":"","endTime":"","done":true,"note":""},{"id":"demohxtpdpff5","label":"出願手続き（予備登録）","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2026-12-20","end":"2027-01-16","date":"","time":"","startTime":"09:00","endTime":"16:00","done":false,"note":""},{"id":"demoe8ii49kq7","label":"受験料振り込み","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-01-16","date":"","time":"","startTime":"10:00","endTime":"16:00","done":false,"note":""},{"id":"demo1n8mtzx27","label":"必要書類提出","color":"#0ea5a4","mode":"deadline","timeMode":"none","start":"","end":"","date":"2027-01-18","time":"","startTime":"","endTime":"","done":false,"note":"必着、簡易書留（12月までの通知表のコピー、受験票控え）"},{"id":"demo2hpoevb9o","label":"受験料支払い","color":"#f59e0b","mode":"period","timeMode":"none","start":"2027-01-10","end":"2027-01-22","date":"","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demooaedoecve","label":"面接終了時刻通知","color":"#4c6ef5","mode":"deadline","timeMode":"none","start":"","end":"","date":"2027-01-18","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demo6pr5n8i4p","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-01","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demo40mgg1w10","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"08:00","startTime":"","endTime":"","done":false,"note":"親が発表時に確認、書類受け取り要否を判断"},{"id":"demo3dgdzvgpm","label":"入学書類受け取り","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-02","date":"","time":"","startTime":"09:00","endTime":"12:00","done":false,"note":""},{"id":"demom82i1lr3p","label":"入学手続き①","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-02","date":"2027-02-03","time":"13:00","startTime":"09:00","endTime":"12:00","done":false,"note":""},{"id":"demoe29gd8afp","label":"入学手続き②","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-03","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demok054nzdky","label":"納付金振り込み","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-03","date":"2027-02-03","time":"15:00","startTime":"08:00","endTime":"13:00","done":false,"note":""}],"applyUrl":"https://example.com/apply","pastExams":[{"id":"demogp8iy3x80","year":"2026","comment":"安定して合格最低点を超えた","scores":{"jp":74,"math":80,"soc":42,"sci":41},"mins":{"jp":null,"math":null,"soc":null,"sci":null,"total":210}},{"id":"demoj0g50rcxn","year":"2025","comment":"理科の計算問題を落とした","scores":{"jp":70,"math":66,"soc":39,"sci":37},"mins":{"jp":null,"math":null,"soc":null,"sci":null,"total":205}}],"examNotes":{"trend":"4教科とも標準問題中心。ミスの少なさで差がつく。","measures":"計算ミス対策として、検算の手順を決めておく。理科は計算問題から先に解く。","comment":""}},{"id":"demoayq3s195j","name":"わかば女子（第1回）","color":"#6366f1","order":3,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":true},"tasks":[{"id":"demomsnd8dudd","label":"予備登録","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2026-12-20","end":"2027-01-10","date":"","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demo467kd6fle","label":"出願手続き","color":"#f59e0b","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-01-29","date":"","time":"","startTime":"00:00","endTime":"23:59","done":false,"note":"受験料振り込み含む"},{"id":"demoepzhpcf07","label":"自己申告書記入","color":"#4c6ef5","mode":"deadline","timeMode":"none","start":"","end":"","date":"2027-01-29","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demouqnupqzit","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-01","date":"","time":"","startTime":"08:10","endTime":"12:00","done":false,"note":""},{"id":"demo3uea3ge8n","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"11:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demo6qiwepxsk","label":"入学書類受け取り","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-03","date":"","time":"","startTime":"11:00","endTime":"16:00","done":false,"note":"入学辞退届兼入学金返還申請書を事務室で受け取る"},{"id":"demo28t7a9tgi","label":"納付金振り込み","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-03","date":"","time":"","startTime":"11:00","endTime":"16:00","done":false,"note":""},{"id":"demoqhg9jrsnv","label":"入学金返還申し込み","color":"#4c6ef5","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-08","time":"16:00","startTime":"","endTime":"","done":false,"note":"窓口提出"},{"id":"demonq65qdf1r","label":"入学説明会・入学関係書類提出","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"10:00","endTime":"12:00","done":false,"note":"誓約書、身分証明書兼通学証明書交付願、身元保証人届"}],"applyUrl":"https://example.com/apply","pastExams":[],"examNotes":{"trend":"","measures":"","comment":""}},{"id":"democaviqk291","name":"ほしぞら学園（一般A）","color":"#10b981","order":4,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demo9ahej8cx9","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-02-01","date":"","time":"","startTime":"09:00","endTime":"07:00","done":false,"note":"振り込み含む"},{"id":"demoj1ictxcwn","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-01","date":"","time":"","startTime":"08:20","endTime":"12:10","done":false,"note":""},{"id":"demopgw90jpkl","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-01","time":"18:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demo0blv0prkg","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-04","date":"","time":"","startTime":"18:00","endTime":"12:00","done":false,"note":"学校維持整備費含む"},{"id":"demoyc4om3wto","label":"制服採寸","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demoobmzvrerw","label":"新入生オリエンテーション","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-20","end":"2027-02-20","date":"","time":"13:00","startTime":"13:00","endTime":"17:00","done":false,"note":""}],"applyUrl":"https://example.com/apply","pastExams":[],"examNotes":{"trend":"","measures":"","comment":""}},{"id":"demo6z8vbhqlq","name":"ほしぞら学園（探究）","color":"#8b5cf6","order":5,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"democg1wu16hy","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-02-01","date":"","time":"","startTime":"09:00","endTime":"07:00","done":false,"note":"振り込み含む"},{"id":"demomqc1a78mx","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-01","date":"","time":"","startTime":"15:00","endTime":"16:15","done":false,"note":""},{"id":"demo1evuht6t0","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-01","time":"23:00","startTime":"","endTime":"","done":false,"note":"本人が2/2AM終了後確認"},{"id":"demouzs9im0yl","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-04","date":"","time":"","startTime":"","endTime":"12:00","done":false,"note":""},{"id":"demotz9atsn1u","label":"制服採寸","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demo322n64kfs","label":"新入生オリエンテーション","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-20","end":"2027-02-20","date":"","time":"13:00","startTime":"13:00","endTime":"17:00","done":false,"note":""}],"applyUrl":"https://example.com/apply","pastExams":[{"id":"demo22pxgx8wd","year":"2026","comment":"算数があと6点。比の問題で失点","scores":{"jp":78,"math":64,"soc":null,"sci":null},"mins":{"jp":60,"math":70,"soc":null,"sci":null,"total":135}}],"examNotes":{"trend":"2教科型。算数の配点が高く、算数の出来で合否が決まる。","measures":"算数の過去問を2周目に入る。苦手な比の問題を重点的に。","comment":"国語は得意。算数で最低点を取れれば十分届く。"}},{"id":"demo6vfptomjb","name":"めいわ女子（第2回）","color":"#3b82f6","order":6,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"democp4e30my5","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-06","end":"2027-01-30","date":"","time":"","startTime":"09:00","endTime":"23:59","done":false,"note":"受験料振り込み含む"},{"id":"demozpjag1ol7","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-01","date":"","time":"","startTime":"15:00","endTime":"16:30","done":false,"note":""},{"id":"demo3d9ph3i37","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-01","time":"23:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demo9u26192k4","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-01","end":"2027-02-05","date":"","time":"","startTime":"23:00","endTime":"16:00","done":false,"note":""},{"id":"demo2qpr75pr2","label":"新入生保護者会","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2027-02-13","end":"2027-02-13","date":"","time":"","startTime":"","endTime":"","done":false,"note":"通知表コピー"}],"applyUrl":"https://example.com/apply","pastExams":[],"examNotes":{"trend":"","measures":"","comment":""}},{"id":"demoesprvu8fi","name":"しらかば学園","color":"#ef4444","order":7,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demojoyjne00v","label":"予備登録","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2026-12-20","end":"2027-01-10","date":"","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demo830dn0yby","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-01-31","date":"","time":"","startTime":"10:00","endTime":"23:59","done":false,"note":"受験料振り込み含む"},{"id":"demo4awty088o","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-02","date":"","time":"","startTime":"07:30","endTime":"11:20","done":false,"note":""},{"id":"demo5or15byvz","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"20:00","startTime":"","endTime":"","done":false,"note":"親が発表時間に確認"},{"id":"demok3i8bzbf1","label":"納付金振り込み","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-04","date":"2026-12-02","time":"","startTime":"20:00","endTime":"14:00","done":false,"note":""},{"id":"demoi3ldqyun3","label":"入学手続き・制服採寸①","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-03","date":"","time":"","startTime":"10:00","endTime":"15:00","done":false,"note":""},{"id":"demouvyr0qf4b","label":"入学手続き・制服採寸②","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-04","end":"2027-02-04","date":"","time":"","startTime":"10:00","endTime":"15:00","done":false,"note":""},{"id":"demo8dwoecbpm","label":"新入生保護者説明会","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-13","end":"2027-02-13","date":"","time":"","startTime":"10:00","endTime":"11:30","done":false,"note":""}],"applyUrl":"https://example.com/apply","pastExams":[],"examNotes":{"trend":"","measures":"","comment":""}},{"id":"demobjpi4hn3q","name":"めいわ女子（第3回）","color":"#10b981","order":8,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":true,"selfReport":false},"tasks":[{"id":"demoxkhktgbty","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-06","end":"2027-02-02","date":"","time":"","startTime":"09:00","endTime":"10:00","done":false,"note":"受験料振り込み含む"},{"id":"demozmepgthcw","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-02","date":"","time":"","startTime":"14:40","endTime":"16:55","done":false,"note":""},{"id":"demo81xe6va05","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"23:00","startTime":"","endTime":"","done":false,"note":"親が発表時に確認→2/3AMの受験校判断"},{"id":"demog1x3j1l7r","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-05","date":"","time":"","startTime":"23:00","endTime":"16:00","done":false,"note":""},{"id":"demo8431rupfr","label":"新入生保護者会","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2027-02-13","end":"2027-02-13","date":"","time":"","startTime":"","endTime":"","done":false,"note":"通知表コピー"}],"applyUrl":"https://example.com/apply","pastExams":[],"examNotes":{"trend":"","measures":"","comment":""}},{"id":"demo2p3yvb5ul","name":"ほしぞら学園（一般B）","color":"#0ea5a4","order":9,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demo5nwqvrr9a","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-02-02","date":"","time":"","startTime":"09:00","endTime":"07:00","done":false,"note":"振り込み含む"},{"id":"demo7mfp059p4","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-02","date":"","time":"","startTime":"15:00","endTime":"17:20","done":false,"note":""},{"id":"demo52bfsozpt","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"23:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demox497w19vw","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-02","end":"2027-02-04","date":"","time":"","startTime":"23:00","endTime":"12:00","done":false,"note":"学校維持整備費含む"},{"id":"demo3rtqohmuh","label":"制服採寸","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demo8lmn4r7sg","label":"新入生オリエンテーション","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-20","end":"2027-02-20","date":"","time":"13:00","startTime":"13:00","endTime":"17:00","done":false,"note":""}],"applyUrl":"https://example.com/apply","pastExams":[],"examNotes":{"trend":"","measures":"","comment":""}},{"id":"demomsoxlta8i","name":"わかば女子（第2回）","color":"#14b8a6","order":10,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":true},"tasks":[{"id":"demorcd9si5ga","label":"事前面談","color":"#4c6ef5","mode":"deadline","timeMode":"single","start":"","end":"","date":"2026-12-05","time":"15:00","startTime":"","endTime":"","done":true,"note":"通知表コピー、写真"},{"id":"demos442vldq4","label":"予備登録","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2026-12-20","end":"2027-01-10","date":"","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demohez5edjjt","label":"出願手続き","color":"#f59e0b","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-02-02","date":"","time":"","startTime":"00:00","endTime":"23:59","done":false,"note":"受験料振り込み含む"},{"id":"demofph90o7y2","label":"自己申告書記入","color":"#4c6ef5","mode":"deadline","timeMode":"none","start":"","end":"","date":"2027-01-29","time":"","startTime":"","endTime":"","done":false,"note":"事前面談について記入（面談日時、担当者名）"},{"id":"demo2t1tdgnnq","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-03","date":"","time":"","startTime":"08:10","endTime":"12:00","done":false,"note":""},{"id":"demofkpl9eka0","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-04","time":"11:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demo24scoss3e","label":"入学書類受け取り","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-04","end":"2027-02-08","date":"","time":"","startTime":"11:00","endTime":"16:00","done":false,"note":"入学辞退届兼入学金返還申請書を事務室で受け取る"},{"id":"demooqm1h8ojr","label":"納付金振り込み","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-04","end":"2027-02-08","date":"","time":"","startTime":"11:00","endTime":"16:00","done":false,"note":""},{"id":"demojedkts2h3","label":"入学金返還申し込み","color":"#4c6ef5","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-08","time":"16:00","startTime":"","endTime":"","done":false,"note":"窓口提出"},{"id":"demotzr6852fc","label":"入学説明会・入学関係書類提出","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"10:00","endTime":"12:00","done":false,"note":"誓約書、身分証明書兼通学証明書交付願、身元保証人届"}],"applyUrl":"https://example.com/apply","pastExams":[],"examNotes":{"trend":"","measures":"","comment":""}},{"id":"demo1uqbfobrc","name":"すいめい英和（B日程）","color":"#f97316","order":11,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":true,"selfReport":false},"tasks":[{"id":"demol472rl15f","label":"予備登録","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2026-12-20","end":"2027-01-10","date":"","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demo4w0vugkv0","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-01-25","date":"","time":"","startTime":"09:00","endTime":"23:59","done":false,"note":"受験料振り込み含む"},{"id":"demo5sz9c3fuq","label":"必要書類依頼","color":"#0ea5a4","mode":"deadline","timeMode":"none","start":"","end":"","date":"2026-12-18","time":"","startTime":"","endTime":"","done":false,"note":""},{"id":"demouhz6a830d","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-03","date":"","time":"","startTime":"07:15","endTime":"14:00","done":false,"note":"面接あり"},{"id":"demom7x52dnr9","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-03","time":"22:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demois25hbpkt","label":"納付金振り込み","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-04","date":"","time":"","startTime":"22:00","endTime":"15:00","done":false,"note":""},{"id":"demo9a90foh3h","label":"必要書類提出","color":"#0ea5a4","mode":"deadline","timeMode":"none","start":"","end":"","date":"2027-02-11","time":"","startTime":"","endTime":"","done":false,"note":"通知書コピー、保証書"},{"id":"demoj5s6r044p","label":"制服採寸","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"09:30","endTime":"13:00","done":false,"note":""},{"id":"demo39jym6ier","label":"保護者会","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-18","end":"2027-02-18","date":"","time":"","startTime":"13:30","endTime":"15:00","done":false,"note":""}],"applyUrl":"https://example.com/apply","pastExams":[],"examNotes":{"trend":"","measures":"","comment":""}},{"id":"demo0v6rast5j","name":"めいわ女子（第4回）","color":"#db2777","order":12,"active":false,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":true,"selfReport":false},"tasks":[{"id":"demo284wv98y3","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-06","end":"2027-02-03","date":"","time":"","startTime":"09:00","endTime":"06:00","done":false,"note":"受験料振り込み含む"},{"id":"demoumpyo0cu4","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-03","date":"","time":"","startTime":"07:30","endTime":"11:55","done":false,"note":""},{"id":"demoyyj5ci6vg","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-03","time":"21:30","startTime":"","endTime":"","done":false,"note":""},{"id":"demo2g73aj0je","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-03","end":"2027-02-05","date":"","time":"","startTime":"21:30","endTime":"16:00","done":false,"note":""},{"id":"demo4qvzfv8yu","label":"新入生保護者会","color":"#4c6ef5","mode":"period","timeMode":"none","start":"2027-02-13","end":"2027-02-13","date":"","time":"","startTime":"","endTime":"","done":false,"note":"通知表コピー"}],"applyUrl":"https://example.com/apply","pastExams":[],"examNotes":{"trend":"","measures":"","comment":""}},{"id":"demo58cepsof1","name":"ほしぞら学園（一般C）","color":"#ec4899","order":13,"active":true,"url":"https://example.com/","applicationFormat":"internet","documents":{"report":false,"gradeCopy":false,"selfReport":false},"tasks":[{"id":"demogg2ktbcud","label":"出願手続き","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-01-10","end":"2027-02-04","date":"","time":"","startTime":"09:00","endTime":"07:00","done":false,"note":"振り込み含む"},{"id":"demoswx1jp70l","label":"受験","color":"#8b5cf6","mode":"period","timeMode":"dual","start":"2027-02-04","end":"2027-02-04","date":"","time":"","startTime":"08:20","endTime":"12:10","done":false,"note":""},{"id":"demoklfyp5jo3","label":"合格発表","color":"#ec4899","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-04","time":"18:00","startTime":"","endTime":"","done":false,"note":""},{"id":"demoq3qa3s8ke","label":"納付金振り込み（入学手続き）","color":"#3b82f6","mode":"period","timeMode":"dual","start":"2027-02-04","end":"2027-02-05","date":"","time":"","startTime":"18:00","endTime":"15:00","done":false,"note":"学校維持整備費含む"},{"id":"demo2wt1q3tmy","label":"制服採寸","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-11","end":"2027-02-11","date":"","time":"","startTime":"09:00","endTime":"15:00","done":false,"note":""},{"id":"demo4gpywssbz","label":"新入生オリエンテーション","color":"#4c6ef5","mode":"period","timeMode":"dual","start":"2027-02-20","end":"2027-02-20","date":"","time":"13:00","startTime":"13:00","endTime":"17:00","done":false,"note":""}],"applyUrl":"https://example.com/apply","pastExams":[],"examNotes":{"trend":"","measures":"","comment":""}}],"decisions":[{"id":"demorad5sowom","label":"2/3AM すいめい英和可能性判断","color":"#ef4444","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-01-25","time":"23:59","startTime":"","endTime":"","done":false,"note":""},{"id":"demoqigct2cxi","label":"2/1AM受験校決定","color":"#ef4444","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-01-29","time":"23:59","startTime":"","endTime":"","done":false,"note":"あおば or わかば or ほしぞら"},{"id":"demofsu0lmi8x","label":"2/1PM受験校判断","color":"#ef4444","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-01-30","time":"23:59","startTime":"","endTime":"","done":false,"note":"ほしぞら or めいわ（インプット：あおば面接時間）"},{"id":"demo76rkq4svh","label":"2/2PM受験校判断","color":"#ef4444","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-01","time":"23:00","startTime":"","endTime":"","done":false,"note":"めいわ or ほしぞら（インプット：2/1 AM/PM合否）"},{"id":"demo3ejoz9xfz","label":"2/3AM受験校判断","color":"#ef4444","mode":"deadline","timeMode":"single","start":"","end":"","date":"2027-02-02","time":"23:59","startTime":"","endTime":"","done":false,"note":"わかば or すいめい英和 or めいわ、あおば〇→受けない、ほしぞら or しらかば〇→本人次第、めいわ〇→わかば、全×→めいわ女子"}]};
 function demoState(){
   const d=JSON.parse(JSON.stringify(DEMO_DATA));
   const end=parseDate(d.meta.rangeEnd), today=todayDate(); let n=0;
@@ -1739,7 +1938,18 @@ function demoState(){
   render();
   if(driveEnabled&&DRV.connected){ if(!driveEnsureAuth())driveSync("init"); }
   if("serviceWorker" in navigator && location.protocol==="https:"){
-    navigator.serviceWorker.register("sw.js").catch(()=>{});
+    const hadController=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register("sw.js").then(reg=>{
+      // アプリに戻るたびに新しい版がないか確認する
+      document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible")reg.update().catch(()=>{}); });
+    }).catch(()=>{});
+    // 新しい版に切り替わったら読み込み直す（編集画面を開いている間は、閉じてから）
+    let reloading=false;
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      if(!hadController||reloading)return; reloading=true;
+      const go=()=>{ if(overlayOpen()){ setTimeout(go,3000); return; } toast("新しいバージョンに更新します"); setTimeout(()=>location.reload(),800); };
+      go();
+    });
   }
 })();
 </script>
